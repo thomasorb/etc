@@ -1,0 +1,208 @@
+"""
+Modèle de détecteur commun au spectrographe et au FTS.
+
+Tout est exprimé en électrons *référés à l'entrée* (avant gain EM) : signal
+et bruit sont directement comparables entre instruments.
+
+Par pixel natif, par pose (n_pixels pixels natifs sommés si binning logiciel,
+n_frames lectures par pose) :
+
+  bruit de lecture : `bias_noise` est le bruit rms en sortie de l'amplificateur
+      (électrons APRES gain, par pixel et par lecture). Référé à l'entrée il
+      vaut bias_noise / G.
+      Ex. fiche Nuvu : "EM < 0.1 e- @ 20 MHz" est la valeur déja référée à
+      l'entrée au gain max (5000) -> sortie = 0.1 x 5000 = 500 e- rms
+      (c'est un bruit rms, pas un niveau moyen : le niveau moyen est le bias,
+      soustrait). Detector.hnu1024() fait cette conversion.
+
+  fond : dark (e-/pixel/s) + CIC (e-/pixel/lecture, `cic`) ; niveau moyen
+      soustrait, son bruit de Poisson reste.
+
+  mode analogique (lineaire) : var = F2 (signal + fond) + n_pix n_f (bias/G)^2
+      F2 = 2 si gain EM (facteur de bruit excedentaire), 1 sinon.
+
+  comptage de photons (photon_counting=True, EMCCD seulement) : chaque pixel de
+      chaque lecture est seuillé (0/1) : plus de bruit de lecture ni de F2,
+      mais efficacité de détection pc_efficiency (91 % sur la fiche) et pertes
+      de coïncidence aux flux élevés. Estimateur corrigé des coïncidences :
+          var = N (exp(lambda) - 1),  N = n_pix n_f,
+          lambda = (signal + p fond) / N  (e- détectés par pixel et lecture)
+      A garder lambda << 1 (typiquement < 0.1-0.3).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import warnings
+
+import numpy as np
+
+import astropy.units as u
+
+
+def _n_frames(exposure_s, frame_time_s):
+    if frame_time_s is None:
+        return 1
+    return max(1, int(np.ceil(exposure_s / frame_time_s)))
+
+
+def _variance(mean_e, bg_e, n_pixels, n_frames, bias_out, gain, stochastic,
+              photon_counting, p):
+    mu = np.clip(np.asarray(mean_e, dtype=float), 0.0, None)
+    if photon_counting:
+        N = n_pixels * n_frames
+        lam = (mu + p * bg_e) / N
+        if np.max(lam) > 0.3:
+            warnings.warn(
+                f"comptage de photons : lambda max = {np.max(lam):.2f} "
+                "e-/pixel/lecture (> 0.3) : coincidences importantes ; "
+                "reduire le temps de lecture ou le flux par lecture.",
+                stacklevel=3,
+            )
+        return N * np.expm1(lam)
+    f2 = 2.0 if stochastic else 1.0
+    return f2 * (mu + bg_e) + n_pixels * n_frames * (bias_out / gain) ** 2
+
+
+def _sample(mean_e, bg_e, n_pixels, n_frames, bias_out, gain, stochastic,
+            photon_counting, p, rng):
+    mu = np.clip(np.asarray(mean_e, dtype=float), 0.0, None)
+    if photon_counting:
+        N = n_pixels * n_frames
+        lam = (mu + p * bg_e) / N
+        q = -np.expm1(-lam)  # P(au moins un e- detecte)
+        k = np.asarray(rng.binomial(N, q), dtype=float)
+        k = np.minimum(k, N - 1)  # evite l'infini
+        est = -N * np.log1p(-k / N)  # correction de coincidences
+        return est - p * bg_e
+    n = np.asarray(rng.poisson(mu + bg_e), dtype=float)
+    if stochastic:
+        out = np.where(n > 0, rng.gamma(np.maximum(n, 1e-300), gain), 0.0)
+        # registre a multiplication : sortie ~ Gamma(n, G)
+    else:
+        out = n
+    out = out + rng.normal(0.0, np.sqrt(n_pixels * n_frames) * bias_out,
+                           size=n.shape)
+    return out / gain - bg_e
+
+
+@dataclass(frozen=True)
+class Detector:
+    """
+    Parameters
+    ----------
+    bias_noise : Quantity[electron]
+        Bruit de lecture rms en SORTIE (apres gain), par pixel et par lecture.
+    dark_current : Quantity[electron / s]
+        Courant d'obscurité par pixel.
+    cic : float
+        Charges induites par l'horloge, e-/pixel/lecture (referees a l'entree).
+    frame_time : Quantity[s] | None
+        Duree d'une lecture. None : une seule lecture par pose.
+    emccd_gain : float | None
+        None : CCD classique. Sinon gain EM (>= 1) stochastique.
+    photon_counting : bool
+        Comptage de photons (EMCCD).
+    pc_efficiency : float
+        Probabilité de détection d'un électron en comptage de photons.
+    """
+
+    bias_noise: u.Quantity = field(default_factory=lambda: 0.0 * u.electron)
+    dark_current: u.Quantity = field(
+        default_factory=lambda: 0.0 * u.electron / u.s
+    )
+    cic: float = 0.0
+    frame_time: u.Quantity | None = None
+    emccd_gain: float | None = None
+    photon_counting: bool = False
+    pc_efficiency: float = 0.91
+
+    def __post_init__(self):
+        object.__setattr__(
+            self, "bias_noise", u.Quantity(self.bias_noise, u.electron)
+        )
+        object.__setattr__(
+            self, "dark_current",
+            u.Quantity(self.dark_current, u.electron / u.s),
+        )
+        if self.frame_time is not None:
+            object.__setattr__(self, "frame_time",
+                               u.Quantity(self.frame_time).to(u.s))
+        if self.emccd_gain is not None and self.emccd_gain < 1:
+            raise ValueError("emccd_gain must be >= 1 (or None)")
+        if self.photon_counting and self.emccd_gain is None:
+            raise ValueError("photon_counting requires emccd_gain")
+
+    # ------------------------------------------------------------------
+    @classmethod
+    def hnu1024(cls, model="gamma", gain=5000, photon_counting=True,
+                fps=None, effective_read_noise=0.1):
+        """Camera Nuvu HNu 1024 (fiche v3.4.7), mode EM.
+
+        model : 'alpha' | 'gamma' | 'omega'
+        effective_read_noise : bruit de lecture EM referé a l'entrée au gain
+            max 5000 (fiche : < 0.1 e-). Le bruit de sortie correspondant
+            (0.1 x 5000 = 500 e- rms) est conservé fixe : a gain plus faible
+            le bruit effectif a l'entrée vaut 500 / gain.
+        """
+        specs = {  # dark e-/pixel/s, CIC e-/pixel/lecture, fps max plein cadre
+            "alpha": (0.00007, 0.0015, 16.7),
+            "gamma": (0.002, 0.0015, 16.7),
+            "omega": (0.002, 0.003, 25.0),
+        }
+        dark, cic, fps_max = specs[model]
+        fps = fps_max if fps is None else fps
+        return cls(
+            bias_noise=effective_read_noise * 5000 * u.electron,
+            dark_current=dark * u.electron / u.s,
+            cic=cic,
+            frame_time=(1.0 / fps) * u.s,
+            emccd_gain=gain,
+            photon_counting=photon_counting,
+        )
+
+    # ------------------------------------------------------------------
+    @property
+    def gain(self):
+        return 1.0 if self.emccd_gain is None else float(self.emccd_gain)
+
+    @property
+    def stochastic(self):
+        return self.emccd_gain is not None
+
+    @property
+    def detection_efficiency(self):
+        """Facteur à appliquer au signal (électrons) avant le bruit."""
+        return self.pc_efficiency if self.photon_counting else 1.0
+
+    def n_frames(self, exposure):
+        ft = None if self.frame_time is None else self.frame_time.value
+        return _n_frames(u.Quantity(exposure).to_value(u.s), ft)
+
+    def background_electrons(self, exposure, n_pixels=1.0):
+        """Dark + CIC moyens (e-, referés à l'entrée) sur la pose, n_pixels."""
+        t = u.Quantity(exposure).to_value(u.s)
+        return n_pixels * (self.dark_current.value * t
+                           + self.n_frames(exposure) * self.cic)
+
+    def variance(self, mean_electrons, exposure, n_pixels=1.0):
+        """Variance (e-², referée à l'entrée). `mean_electrons` : signal
+        déjà multiplié par detection_efficiency."""
+        return _variance(
+            u.Quantity(mean_electrons, u.electron).value,
+            self.background_electrons(exposure, n_pixels),
+            n_pixels, self.n_frames(exposure),
+            self.bias_noise.value, self.gain, self.stochastic,
+            self.photon_counting, self.pc_efficiency,
+        )
+
+    def sample(self, mean_electrons, exposure, rng=None, n_pixels=1.0):
+        """Réalisation bruitée (e-, referée à l'entrée, fond moyen soustrait)."""
+        return _sample(
+            u.Quantity(mean_electrons, u.electron).value,
+            self.background_electrons(exposure, n_pixels),
+            n_pixels, self.n_frames(exposure),
+            self.bias_noise.value, self.gain, self.stochastic,
+            self.photon_counting, self.pc_efficiency,
+            np.random.default_rng(rng),
+        )
