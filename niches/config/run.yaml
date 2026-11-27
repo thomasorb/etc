@@ -1,0 +1,10 @@
+# Variantes du comparatif révisé (C).
+variants:
+  ref:      {sky: paranal, measure: fisher, sii: sum,      lines: all}
+  sii_sep:  {sky: paranal, measure: fisher, sii: separate, lines: all}
+  joint:    {sky: paranal, measure: joint,  sii: sum,      lines: all}
+  omm:      {sky: omm,     measure: fisher, sii: sum,      lines: all}
+  rouge:    {sky: paranal, measure: fisher, sii: sum,      lines: red, niches: [cygnus, w4w5, n6888, n891, virgo]}
+fts_oversample: 4                 # correction A2
+line_sigma_kms: 20
+snr_goal: 5

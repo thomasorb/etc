@@ -1,0 +1,13 @@
+instrument,champ_lineaire_arcmin,resolution_effective_arcsec,R_max_Halpha,modes,source,statut_valeur
+HARMONI,0.0115 -> 0.124,0.010 -> 0.060,18000,"4 échelles de spaxels : 0,8″×0,6″ (4 mas) à 9,1″×6,1″ (60×30 mas) ; R ≈ 3300, 7100, 17400",harmoni-elt.physics.ox.ac.uk ; Thatte et al. SPIE 9908,vérifié (résolution = ordre de grandeur selon l'OA)
+MAVIS,0.050 -> 0.100,0.025 -> 0.050,15000,"3,6″×2,5″ (25 mas) ou 7,2″×5,0″ (50 mas) ; R 5000–15000",Content et al. SPIE 12184 (2022),vérifié
+MUSE,0.125 -> 1.0,0.05 -> 0.6,3600,"NFM 7,5″×7,5″ (~50 mas) ; WFM 1′×1′, 0,2″ spaxels, seeing",ESO ; Bacon et al. 2010,vérifié (R ≈ 1770–3590 sur la bande)
+BlueMUSE,1.0,0.7,3500,"1 arcmin², 350–580 nm (pas d'Hα), R moyen 3500",eso.org/sci/facilities/develop/instruments/BlueMUSE,vérifié (ESO : 1 arcmin² ; 2019 : 1,4′×1,4′)
+KCWI,0.22 -> 0.43,0.70 -> 1.35,13000,"Small 8,4″×20,4″ (0,35″ fentes, seeing ~0,7″) ; Large 33″×20,4″ (1,35″) ; bras rouge KCRM : R ~3250 (Large) à ~13000 (Small)",www2.keck.hawaii.edu/inst/kcwi/configurations.html,vérifié (R_max rouge Small extrapolé : 4× Large)
+LVM,26.6,35.3,4000,"IFU de 0,5° de diamètre, 1801 fibres de 35,3″",Drory et al. 2024 AJ 168 198,vérifié
+Dragonfly SLM,101,5,800,"1,5°×1,9° par unité, pixels de 2,45″ ; filtres ~0,8 nm (R équivalent ~800, sélection en vitesse ~400 km/s)",Lokhorst et al. 2024 (arXiv:2406.17979) ; Chen et al. 2024,résolution = 2 pixels (hypothèse)
+SITELLE,11,0.8,10000,"11′×11′, 0,32″/pixel ; seeing CFHT",Drissen et al. 2019,seeing à Calar Alto à confirmer
+THÉSÉE,6,1.5,10000,"6′×6′ avec EMCCD 1k ; 12′ avec des caméras plus grandes",Thomas (candidature),seeing OMM et R_max à confirmer
+iFTS compact,40 (20 avec 1k),2.0,5000,"CDK1000, 0,63 m², détecteur ~4k",étude de concept (chat 2026-11),hypothèses
+Gemini IFTS (option),2.5,0.15,—,PIR + GNAO,figure d'origine,à définir
+ELT IFTS (option),4,0.4,—,"visible, sans OA (le point de la figure d'origine, 0,03″, supposait une OA)",ordre de grandeur,à définir

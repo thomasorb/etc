@@ -1,0 +1,9 @@
+Q,Cas,Distance,Taille (′),SB Hα (erg/s/cm²/″²),σ (km/s),Continu (mag/″²),Élément visé (″),Pose/pointé (h),"ρ compact, 9 nm","ρ compact, SN3",SNR compact (9 nm),Élément pour SNR 5 (″),ρ méd. THÉSÉE,ρ méd. SITELLE,Note
+Q1,Queues de gaz arraché des galaxies méduses de Persée,z = 0.0179,5,1e-17,30,24,1.8,4,0.10–0.14,0.05–0.07,0.7,13,0.08,0.06,Roberts+22 ; P. Glasman
+Q1,Nébuleuse filamentaire de NGC 1275 (~80 × 50 kpc),z = 0.0176,4,2e-17,50,23.5,1.8,3,0.11–0.15,0.06–0.08,1.1,8.2,0.09,0.07,rapports HII en proxy (LINER réel) ; Gendron-Marsolais+18
+Q2,"Régions HII de galaxies proches (≈10 Mpc), avec ALMA",10 Mpc,10,5e-16,20,20.5,1.8,1,0.13–0.19,0.07,8.1,1.8,0.10,0.10,M. Bureau ; type SIGNALS / PHANGS
+Q2,Gaz ionisé diffus (DIG) des mêmes galaxies,10 Mpc,10,2e-17,30,22.5,1.8,2,0.11–0.16,0.07–0.09,0.9,10,0.10,0.07,
+Q2,"Restes de supernova galactiques de plusieurs degrés, émission faible",2 kpc,180,5e-17,80,—,1.8,3,0.11–0.16,0.07–0.10,2.1,4.3,0.10,0.08,"type Cygnus Loop, d = 2 kpc"
+Q3,"Queues de marée de galaxies en interaction (z ≈ 0,01)",z = 0.01,10,3e-17,25,24,4.2,3,0.11–0.15,0.07–0.09,4.1,5.1,0.10,0.07,
+Q3,Halos ionisés et gaz circumgalactique proche,10 Mpc,30,2e-18,40,25,6.0,10,0.11–0.15,0.07–0.09,0.8,39,0.10,0.07,empilement multi-nuits
+C,"Nébuleuse du Crabe : filaments, cartes 3D de vitesse",2 kpc,7,2e-15,30,—,1.8,1,0.19–0.27,0.14–0.15,28.4,1.8,0.17,0.17,σ par composante ; vitesses ±1500 km/s

@@ -1,0 +1,34 @@
+% Généré par figure_candidature/make_table.py (ETC thomasorb/etc) -- ne pas éditer à la main
+% \usepackage{booktabs,threeparttable} ; police réduite conseillée (\footnotesize)
+\begin{table*}
+\centering\footnotesize
+\begin{threeparttable}
+\caption{Cas scientifiques, paramètres d'observation et rapport d'efficacité $\rho = \mathrm{SNR}_\mathrm{iFTS}/\mathrm{SNR}_\mathrm{IFU}$ calculé par l'ETC (même télescope, même pose, même élément, $R = 5000$ en H$\alpha$).}
+\label{tab:cas}
+\begin{tabular}{llcccccccccc}
+\toprule
+ & & $\Sigma_{\mathrm{H}\alpha}$\tnote{a} & $\sigma$ & Élément & Pose & \multicolumn{2}{c}{$\rho$ iFTS compact\tnote{b}} & SNR\tnote{c} & Élém. & \multicolumn{2}{c}{$\rho$ médian} \\
+\cmidrule(lr){7-8}\cmidrule(lr){11-12}
+ & Cas & & (km\,s$^{-1}$) & ($''$) & (h) & 9\,nm & SN3 & 9\,nm & SNR\,5 ($''$) & THÉSÉE & SITELLE \\
+\midrule
+Q1 & Queues de gaz arraché des galaxies méduses de Persée & $10^{-17}$ & 30 & 1{,}8 & 4 & 0{,}10--0{,}14 & 0{,}05--0{,}07 & 0{,}7 & 13 & 0{,}08 & 0{,}06 \\
+Q1 & Nébuleuse filamentaire de NGC 1275 ($\sim$80 $\times$ 50 kpc) & $2\times10^{-17}$ & 50 & 1{,}8 & 3 & 0{,}11--0{,}15 & 0{,}06--0{,}08 & 1{,}1 & 8{,}2 & 0{,}09 & 0{,}07 \\
+\addlinespace
+Q2 & Régions HII de galaxies proches ($\approx$10 Mpc), avec ALMA & $5\times10^{-16}$ & 20 & 1{,}8 & 1 & 0{,}13--0{,}19 & 0{,}07 & 8{,}1 & 1{,}8 & 0{,}10 & 0{,}10 \\
+Q2 & Gaz ionisé diffus (DIG) des mêmes galaxies & $2\times10^{-17}$ & 30 & 1{,}8 & 2 & 0{,}11--0{,}16 & 0{,}07--0{,}09 & 0{,}9 & 10 & 0{,}10 & 0{,}07 \\
+Q2 & Restes de supernova galactiques de plusieurs degrés, émission faible & $5\times10^{-17}$ & 80 & 1{,}8 & 3 & 0{,}11--0{,}16 & 0{,}07--0{,}10 & 2{,}1 & 4{,}3 & 0{,}10 & 0{,}08 \\
+\addlinespace
+Q3 & Queues de marée de galaxies en interaction (z $\approx$ 0,01) & $3\times10^{-17}$ & 25 & 4{,}2 & 3 & 0{,}11--0{,}15 & 0{,}07--0{,}09 & 4{,}1 & 5{,}1 & 0{,}10 & 0{,}07 \\
+Q3 & Halos ionisés et gaz circumgalactique proche & $2\times10^{-18}$ & 40 & 6{,}0 & 10 & 0{,}11--0{,}15 & 0{,}07--0{,}09 & 0{,}8 & 39 & 0{,}10 & 0{,}07 \\
+\addlinespace
+Crabe & Nébuleuse du Crabe : filaments, cartes 3D de vitesse & $2\times10^{-15}$ & 30 & 1{,}8 & 1 & 0{,}19--0{,}27 & 0{,}14--0{,}15 & 28{,}4 & 1{,}8 & 0{,}17 & 0{,}17 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[a] Brillance de surface H$\alpha$ intégrée (erg\,s$^{-1}$\,cm$^{-2}$\,arcsec$^{-2}$), ordre de grandeur.
+\item[b] Plage sur deux scénarios de débit instrumental (iFTS/IFU) : 0,15/0,20 (valeurs par défaut de l'ETC) et 0,49/0,31 (étude de concept : 39\,\% et 25\,\% au total, télescope inclus).
+\item[c] SNR de H$\alpha$ intégré de l'iFTS compact (CDK1000, 0,63\,m$^2$) dans la pose indiquée, filtre de 9\,nm, scénario de l'étude de concept ; la colonne suivante donne l'élément spatial (binning) qui porte ce SNR à 5.
+\item Communs : ciel sombre (ESO SkyCalc), iFTS à l'ordre maximal compatible avec le filtre, EMCCD Nüvü HNu~1024 (comptage de photons si $\lambda<0{,}3$\,e$^-$/pixel/lecture, sinon mode EM), IFU sur CCD (3\,e$^-$) ; continu de vieille population stellaire quand il y a lieu.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}

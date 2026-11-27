@@ -1,0 +1,16 @@
+# Niches du comparatif révisé (C). Hα en rayleighs ; rapports relatifs à Hα.
+# required : raies devant atteindre SNR >= 5 (raies fortes seulement).
+# Les raies compagnes [NII]6548 = [NII]6583 / 2,95 et [OIII]4959 =
+# [OIII]5007 / 2,98 sont ajoutées à la scène (bruit multiplex), sans SNR requis.
+cygnus: {name: "1. Restes de SN (Cygnus Loop)", area_deg2: 7.5,  Ha_R: 20, v_kms: 500,
+         ratios: {Ha: 1, NII: 0.5, SII: 0.6, OIII: 1.0, Hb: 0.3}}
+w4w5:   {name: "2. HII du nord (W4/W5)",        area_deg2: 3.0,  Ha_R: 50, v_kms: 300,
+         ratios: {Ha: 1, NII: 0.35, SII: 0.15, OIII: 0.5, Hb: 0.3}}
+n6888:  {name: "3. Anneau WR (NGC 6888)",       area_deg2: 0.06, Ha_R: 30, v_kms: 300,
+         ratios: {Ha: 1, NII: 1.0, OIII: 0.5, Hb: 0.3}}
+m33:    {name: "4. M33 entier",                 area_deg2: 0.8,  Ha_R: 10, v_kms: 300,
+         ratios: {Ha: 1, NII: 0.3, SII: 0.3, OIII: 0.5, Hb: 0.3, OII: 1.0}, continuum: true}
+n891:   {name: "5. DIG extraplanaire (NGC 891)", area_deg2: 0.05, Ha_R: 3, v_kms: 300,
+         ratios: {Ha: 1, NII: 0.5, SII: 0.4}, continuum: true}
+virgo:  {name: "6. Queues en amas (Virgo)",     area_deg2: 0.2,  Ha_R: 1, v_kms: 300,
+         ratios: {Ha: 1, NII: 0.4}, continuum: true}

@@ -1,0 +1,68 @@
+niche,instrument,element,F2,simple_h,etc_h,frais_h,rapport_etc_sur_simple,rapport_pose_seule,raie_limitante_etc
+1. Restes de SN (Cygnus Loop),SITELLE (CCD),3″,1,201.6,557.1,112,2.76,4.97,SN2:Hβ; SN3:[SII]6716+6731
+1. Restes de SN (Cygnus Loop),SITELLE (CCD),35″,1,114.9,118.7,112,1.03,2.32,SN2:Hβ; SN3:[SII]6716+6731
+1. Restes de SN (Cygnus Loop),SITELLE + EMCCD,3″,2,209.4,1062,37.3,5.07,5.95,SN2:Hβ; SN3:[SII]6716+6731
+1. Restes de SN (Cygnus Loop),SITELLE + EMCCD,35″,2,38.58,44.81,37.3,1.16,6.02,SN2:Hβ; SN3:[SII]6716+6731
+1. Restes de SN (Cygnus Loop),THÉSÉE 12′,3″,2,404.3,1832,15.7,4.53,4.67,Hβ
+1. Restes de SN (Cygnus Loop),THÉSÉE 12′,35″,2,18.47,29.16,15.7,1.58,4.81,Hβ
+1. Restes de SN (Cygnus Loop),Compact B ×1,3″,2,927.9,4330,2.75,4.67,4.68,Hβ
+1. Restes de SN (Cygnus Loop),Compact B ×1,35″,2,9.432,33.49,2.75,3.55,4.6,Hβ
+1. Restes de SN (Cygnus Loop),Compact 4×B,3″,2,232,1082,0.688,4.67,4.68,Hβ
+1. Restes de SN (Cygnus Loop),Compact 4×B,35″,2,2.358,8.372,0.688,3.55,4.6,Hβ
+1. Restes de SN (Cygnus Loop),LVM,35″,1,13.32,13.32,1.57,1,nan,Hβ
+2. HII du nord (W4/W5),SITELLE (CCD),3″,1,79.88,344.1,45,4.31,8.57,SN2:Hβ; SN3:[SII]6716+6731
+2. HII du nord (W4/W5),SITELLE (CCD),35″,1,46.08,48.6,45,1.05,3.34,SN2:Hβ; SN3:[SII]6716+6731
+2. HII du nord (W4/W5),SITELLE + EMCCD,3″,2,82.42,693.8,15,8.42,10.1,SN2:Hβ; SN3:[SII]6716+6731
+2. HII du nord (W4/W5),SITELLE + EMCCD,35″,2,15.49,19.94,15,1.29,10.1,SN2:Hβ; SN3:[SII]6716+6731
+2. HII du nord (W4/W5),THÉSÉE 12′,3″,2,103.4,1168,6.25,11.3,12,[SII]6716+6731
+2. HII du nord (W4/W5),THÉSÉE 12′,35″,2,6.951,14.84,6.25,2.13,12.2,[SII]6716+6731
+2. HII du nord (W4/W5),Compact B ×1,3″,2,152.9,1775,1.08,11.6,11.7,[SII]6716+6731
+2. HII du nord (W4/W5),Compact B ×1,35″,2,2.263,13.69,1.08,6.05,10.7,[SII]6716+6731
+2. HII du nord (W4/W5),Compact 4×B,3″,2,38.23,443.6,0.271,11.6,11.7,[SII]6716+6731
+2. HII du nord (W4/W5),Compact 4×B,35″,2,0.5657,3.423,0.271,6.05,10.7,[SII]6716+6731
+2. HII du nord (W4/W5),LVM,35″,1,5.383,5.383,0.633,1,nan,[SII]6716+6731
+3. Anneau WR (NGC 6888),SITELLE (CCD),3″,1,1.267,1.948,1,1.54,3.55,SN2:Hβ; SN3:Hα
+3. Anneau WR (NGC 6888),SITELLE (CCD),35″,1,1.012,1.022,1,1.01,1.85,SN2:Hβ; SN3:Hα
+3. Anneau WR (NGC 6888),SITELLE + EMCCD,3″,2,0.7685,2.476,0.333,3.22,4.92,SN2:Hβ; SN3:Hα
+3. Anneau WR (NGC 6888),SITELLE + EMCCD,35″,2,0.3365,0.3493,0.333,1.04,5.08,SN2:Hβ; SN3:Hα
+3. Anneau WR (NGC 6888),THÉSÉE 12′,3″,2,1.457,7.238,0.167,4.97,5.48,Hβ
+3. Anneau WR (NGC 6888),THÉSÉE 12′,35″,2,0.176,0.2214,0.167,1.26,5.87,Hβ
+3. Anneau WR (NGC 6888),Compact B ×1,3″,2,8.834,48.5,0.0833,5.49,5.53,Hβ
+3. Anneau WR (NGC 6888),Compact B ×1,35″,2,0.1465,0.4286,0.0833,2.92,5.46,Hβ
+3. Anneau WR (NGC 6888),Compact 4×B,3″,2,2.209,12.13,0.0208,5.49,5.53,Hβ
+3. Anneau WR (NGC 6888),Compact 4×B,35″,2,0.03663,0.1071,0.0208,2.92,5.46,Hβ
+3. Anneau WR (NGC 6888),LVM,35″,1,0.2833,0.2833,0.0333,1,nan,Hβ
+4. M33 entier,SITELLE (CCD),3″,1,81.98,510.2,18,6.22,7.69,SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731
+4. M33 entier,SITELLE (CCD),35″,1,19.09,22.35,18,1.17,3.99,SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731
+4. M33 entier,SITELLE + EMCCD,3″,2,141.3,1142,6,8.08,8.39,SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731
+4. M33 entier,SITELLE + EMCCD,35″,2,6.977,14.24,6,2.04,8.43,SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731
+4. M33 entier,THÉSÉE 12′,3″,2,143.2,1476,1.67,10.3,10.4,[SII]6716+6731
+4. M33 entier,THÉSÉE 12′,35″,2,2.689,12.43,1.67,4.62,10.5,[SII]6716+6731
+4. M33 entier,Compact B ×1,3″,2,384.2,2619,0.333,6.82,6.82,[SII]6716+6731
+4. M33 entier,Compact B ×1,35″,2,3.106,18.84,0.333,6.07,6.68,[SII]6716+6731
+4. M33 entier,Compact 4×B,3″,2,96.04,654.7,0.0833,6.82,6.82,[SII]6716+6731
+4. M33 entier,Compact 4×B,35″,2,0.7764,4.711,0.0833,6.07,6.68,[SII]6716+6731
+4. M33 entier,LVM,35″,1,1.417,1.826,0.167,1.29,nan,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),SITELLE (CCD),3″,1,23.41,211.3,0.5,9.03,9.2,SN3:[SII]6716+6731
+5. DIG extraplanaire (NGC 891),SITELLE (CCD),35″,1,0.7183,2.072,0.5,2.88,7.2,SN3:[SII]6716+6731
+5. DIG extraplanaire (NGC 891),SITELLE + EMCCD,3″,2,49.81,484.4,0.167,9.73,9.75,SN3:[SII]6716+6731
+5. DIG extraplanaire (NGC 891),SITELLE + EMCCD,35″,2,0.5252,3.678,0.167,7,9.79,SN3:[SII]6716+6731
+5. DIG extraplanaire (NGC 891),THÉSÉE 12′,3″,2,54.33,604.3,0.167,11.1,11.2,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),THÉSÉE 12′,35″,2,0.5579,4.607,0.167,8.26,11.4,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),Compact B ×1,3″,2,226.8,2774,0.0833,12.2,12.2,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),Compact B ×1,35″,2,1.721,19.3,0.0833,11.2,11.7,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),Compact 4×B,3″,2,56.69,693.4,0.0208,12.2,12.2,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),Compact 4×B,35″,2,0.4302,4.826,0.0208,11.2,11.7,[SII]6716+6731
+5. DIG extraplanaire (NGC 891),LVM,35″,1,0.486,1.679,0.0333,3.46,nan,[SII]6716+6731
+6. Queues en amas (Virgo),SITELLE (CCD),3″,1,615.6,1981,1.5,3.22,3.22,SN3:[NII]6583
+6. Queues en amas (Virgo),SITELLE (CCD),35″,1,6.138,15.95,1.5,2.6,3.12,SN3:[NII]6583
+6. Queues en amas (Virgo),SITELLE + EMCCD,3″,2,1335,4550,0.5,3.41,3.41,SN3:[NII]6583
+6. Queues en amas (Virgo),SITELLE + EMCCD,35″,2,10.14,33.48,0.5,3.3,3.42,SN3:[NII]6583
+6. Queues en amas (Virgo),THÉSÉE 12′,3″,2,713.9,4785,0.417,6.7,6.71,[NII]6583
+6. Queues en amas (Virgo),THÉSÉE 12′,35″,2,5.57,35.83,0.417,6.43,6.87,[NII]6583
+6. Queues en amas (Virgo),Compact B ×1,3″,2,1214,9042,0.0833,7.45,7.45,[NII]6583
+6. Queues en amas (Virgo),Compact B ×1,35″,2,8.849,61.77,0.0833,6.98,7.04,[NII]6583
+6. Queues en amas (Virgo),Compact 4×B,3″,2,303.4,2260,0.0208,7.45,7.45,[NII]6583
+6. Queues en amas (Virgo),Compact 4×B,35″,2,2.212,15.44,0.0208,6.98,7.04,[NII]6583
+6. Queues en amas (Virgo),LVM,35″,1,7.008,15.51,0.0667,2.21,nan,[NII]6583
+6. Queues en amas (Virgo),DSLM,3″,1,22.71,25.88,0.167,1.14,1.14,[NII]6583

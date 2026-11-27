@@ -1,0 +1,115 @@
+# Instruments du comparatif révisé (C). Valeurs de l'énoncé sauf mention.
+# R : lambda / FWHM du sinc à la longueur d'onde indiquée (convention de
+# l'ETC et de l'ETC du CFHT). zpd_fraction : 20 % côté négatif (décision du
+# 2026-11-27). Transmission « orb » : courbes réelles de SITELLE (etc/sitelle.py,
+# sans atmosphère, deux caméras) et ME(λ) d'ORB.
+common:
+  pointing_overhead_s: 120        # A12 : pointage + acquisition, tous instruments (= LVM)
+  laser_calibration_s: 120        # A12 : laser au début et à la fin du scan (2 x 60 s), FTS
+  standard_stars: "par nuit, non compté par pointé"
+  elements_arcsec: [3.0, 35.3]
+
+sitelle_ccd:
+  label: "SITELLE, CCD (0,32″)"
+  kind: stepscan
+  area_m2: 8.2
+  transmission: orb
+  pixel_arcsec: 0.32
+  cameras: 2
+  detector: {name: ccd, read_noise: 3.5}
+  overhead_per_step_s: 3.5        # énoncé A5 (sensibilité : 3,25 et 3,8 s)
+  field_arcmin: 11
+  nights_per_year: 20
+  off_axis_deg: 15.35             # ORB config.sitelle.orb : pas OPD effectif = pas x cos(angle hors axe)
+  filters:                        # ordre et pas imposés (décision du 2026-11-27)
+    SN1: {band_AA: [3630, 3860], order: 8, step_nm: 1647, R: 1000, R_ref_AA: 3745, groups: [OII]}
+    SN2: {band_AA: [4820, 5130], order: 6, step_nm: 1680, R: 1000, R_ref_AA: 4975, groups: [Hb, OIII]}
+    SN3: {band_AA: [6470, 6850], order: 8, step_nm: 2943, R: 3500, R_ref_AA: 6562.8, groups: [HaNII, SII]}
+
+sitelle_emccd:
+  label: "SITELLE + EMCCD, 3,5 m (0,32″)"
+  kind: stepscan
+  area_m2: 7.5
+  transmission: orb
+  pixel_arcsec: 0.32
+  cameras: 2
+  detector: {name: emccd}
+  modes: [em, pc]
+  frame_policy: {em: per_step, pc: optimal}   # A7 : une image par pas en mode amplifié (énoncé) ;
+                                  # en comptage, plusieurs images par pas (<= 0,1 e-/pixel/image)
+  overhead_per_step_s: 1.5        # HYPOTHÈSE : 3,5 s - 2 s de lecture CCD
+  field_arcmin: 11
+  nights_per_year: 20
+  filters_from: sitelle_ccd
+  off_axis_deg: 15.35
+
+thesee12:
+  label: "THÉSÉE 12′ (0,7″)"
+  kind: continuous
+  area_m2: 1.764                  # 1,6 m, obstruction 0,35 (modèle simple)
+  transmission: 0.35
+  modulation_efficiency: 0.90
+  pixel_arcsec: 0.70
+  cameras: 2                      # HYPOTHÈSE : deux sorties lues
+  detector: {name: emccd}
+  modes: [em, pc]
+  frame_policy: optimal           # B4 : <= 0,1 e-/pixel/image en comptage
+  R: 3500
+  order: 0
+  overhead_per_cube_s: 30         # HYPOTHÈSE : retour du miroir
+  field_arcmin: 12
+  nights_per_year: 35
+
+thesee6:
+  same_as: thesee12
+  label: "THÉSÉE 6′ (0,7″)"
+  field_arcmin: 6
+
+compact:
+  label: "iFTS compact B ×1 (1,7″)"
+  kind: continuous
+  area_m2: 0.2999                 # CDK700, obstruction 0,47
+  transmission: 0.33
+  modulation_efficiency_curve: {lambda_nm: [372, 486, 656], ME: [0.45, 0.62, 0.77]}
+  pixel_arcsec: 1.70
+  cameras: 2
+  detector: {name: emccd}
+  modes: [em, pc]
+  frame_policy: optimal
+  R: 3500
+  order: 0
+  overhead_per_cube_s: 30
+  field_arcmin: 29
+  nights_per_year: 100
+
+compact4:
+  same_as: compact
+  label: "iFTS compact 4×B (1,7″)"
+  units: 4
+
+lvm:
+  label: "LVM (fibres 35,3″)"
+  kind: fiber_spectrograph
+  area_m2: 0.02036
+  transmission: 0.25
+  fiber_arcsec: 35.3
+  R_channels: [[3600, 5800, 2700], [5750, 7570, 4000], [7520, 9800, 4600]]   # Drory et al. 2024, sec. IV.4
+  read_noise_per_bin: 10.4        # 3 e- x sqrt(12 pixels), HYPOTHÈSE
+  min_exposure_s: 900
+  sky_fibers: 59                  # bruit de soustraction du ciel : variance x (1 + 1/59)
+  field_deg2: 0.16
+  elements: [35.3]
+
+dragonfly:
+  label: "Dragonfly réaliste, filtres séquentiels (2,4″)"
+  kind: imager
+  n_lenses: 40                    # énoncé (l'article : 60 lentilles Hα, 32 [OIII])
+  lens_diameter_m: 0.143
+  transmission: 0.45
+  pixel_arcsec: 2.4
+  read_noise: 4.5
+  frame_time_s: 1800
+  filter_core_nm: 0.8             # + 2 lambda v / c pour couvrir la fenêtre de vitesse
+  offband_width_nm: 30            # Chen et al. 2024, table 1 : filtres hors bande de 30 nm
+  overhead_per_filter_s: 300
+  field_deg2: 1.6

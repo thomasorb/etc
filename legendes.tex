@@ -1,0 +1,43 @@
+% Légendes de la figure 1 -- chiffres issus de rho_cases.csv (ETC thomasorb/etc)
+% Remplacer \ref{tab:cas} si le tableau n'est pas dans le même document.
+
+% ------------------------------------------------------------------
+% Version longue (dossiers, annexes)
+% ------------------------------------------------------------------
+\newcommand{\legendeLongue}{%
+Espace des paramètres des observations 3D du gaz ionisé : résolution spatiale
+effective en fonction du champ de vue linéaire ($\sqrt{\text{aire}}$). Cercles :
+spectrographes intégraux de champ (IFU) dispersifs en opération ou en
+développement, un segment reliant leurs modes extrêmes ; losanges : IFTS
+existants (SITELLE, THÉSÉE) ; carré : imageur à bande étroite (Dragonfly). La
+couleur indique la résolution spectrale maximale en H$\alpha$. La bande grise
+contient les configurations accessibles à un IFTS selon la taille du détecteur
+(1k à 8k, échantillonnage de Nyquist). L'étoile orange situe l'iFTS compact
+proposé (télescope de 1\,m, $40'$, $2''$) sans pénalité de bruit ; les étoiles
+blanches marquent les étapes (THÉSÉE à $12'$, iFTS compact avec l'EMCCD 1k) et
+les options (Gemini, ELT). La zone orange est l'\emph{IFU dispersif
+équivalent} de l'iFTS compact : pour égaler le SNR d'un IFU dispersif sur le
+même télescope, l'iFTS pose $1/\rho^2$ fois plus longtemps (champ équivalent
+$F\rho$) ou somme ses pixels (résolution $r/\rho$), ou combine les deux.
+Le rapport $\rho = \mathrm{SNR_{iFTS}}/\mathrm{SNR_{IFU}}$ est calculé par
+notre ETC (même pose, même élément, $R=5000$) pour huit cas tirés des
+questions du programme : galaxies méduses et filaments de NGC~1275 dans Persée
+(Q1) ; régions H\,\textsc{ii}, gaz ionisé diffus de galaxies à 10\,Mpc et
+restes de supernova galactiques (Q2) ; queues de marée et halos ionisés (Q3) ;
+filaments du Crabe. Avec deux filtres (H$\alpha$+[N\,\textsc{ii}] de 9\,nm et
+SN3 de 34\,nm) et deux hypothèses de débit, $\rho$ va de 0,05 à 0,27
+(médiane 0,11 ; tableau~\ref{tab:cas}). Même dans le pire cas, l'iFTS compact
+équivaut à un IFU dispersif de $2'$ à $2''$, ou de $40'$ à $37''$ (l'échelle de
+LVM), dans le ciel du nord. À droite, la résolution convertie à 2\,kpc,
+10\,Mpc et 75\,Mpc ; en haut, la taille typique des cibles.}
+
+% ------------------------------------------------------------------
+% Version courte (3 pages)
+% ------------------------------------------------------------------
+\newcommand{\legendeCourte}{%
+Résolution spatiale et champ de vue des spectro-imageurs du gaz ionisé
+(couleur : $R$ maximal en H$\alpha$). Bande grise : IFTS selon la taille du
+détecteur. Étoile orange : iFTS compact proposé, sans pénalité de bruit ; zone
+orange : son équivalent en IFU dispersif selon notre ETC,
+$\rho = \mathrm{SNR_{iFTS}}/\mathrm{SNR_{IFU}} = 0{,}05$ à $0{,}27$ (médiane
+0,11) sur les cas Q1 à Q3 et le Crabe.}

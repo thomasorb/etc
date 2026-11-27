@@ -128,3 +128,105 @@ def line_snr_diff(obs, obs_cont, lam0, fwhm, window_fwhm=1.5, inner=3.0, outer=8
 
     return {"lam0": lam0, "signal": signal, "noise": np.sqrt(var),
             "snr": signal / np.sqrt(var), "n_bins": int(win.sum())}
+
+
+def line_snr_fit(obs, templates, fwhms, half_window_fwhm=8.0, background=True,
+                 combine="sum"):
+    """SNR par ajustement linéaire pondéré de profils connus (borne de Fisher).
+
+    Nouvelle fonction (n'affecte pas line_snr / line_snr_diff).
+
+    Modèle, sur la réunion des fenêtres |lambda - lambda_i| <= half * FWHM_i :
+        obs - fond_connu = sum_i a_i p_i (+ b si background)
+    p_i : spectre ATTENDU de la composante i seule, observé avec le même
+    instrument (même grille que obs). Flux estimé de i : a_i L_i, avec
+    L_i = sum(p_i) (électrons totaux de la composante).
+    Bruit : obs.meta['noise'] par bin, supposé indépendant.
+
+    combine : 'sum' -> SNR de sum_i a_i L_i (ex. doublet [SII] sommé) ;
+              'each' -> liste des SNR de chaque composante.
+    """
+    lam = obs.wavelength.to_value(u.AA)
+    sig = obs.meta["noise"].to_value(u.electron)
+    win = np.zeros(lam.shape, bool)
+    P, L = [], []
+    for tpl, fw in zip(templates, fwhms):
+        p = tpl.flux.to_value(u.electron)
+        if p.shape != lam.shape:
+            raise ValueError("gabarit et observation sur des grilles différentes")
+        fw = u.Quantity(fw, u.AA).to_value(u.AA)
+        lam0 = lam[np.argmax(p)]
+        win |= np.abs(lam - lam0) <= half_window_fwhm * fw
+        P.append(p)
+        L.append(p.sum())
+    cols = [p[win] for p in P] + ([np.ones(win.sum())] if background else [])
+    X = np.column_stack(cols)
+    w = 1.0 / sig[win] ** 2
+    cov = np.linalg.inv(X.T @ (X * w[:, None]))
+    k = len(P)
+    if combine == "each":
+        return [float(L[i] / np.sqrt(L[i] ** 2 * cov[i, i])) for i in range(k)]
+    g = np.array(L + ([0.0] if background else []))
+    return float(np.sum(L) / np.sqrt(g @ cov @ g))
+
+
+def fisher_covariance(obs, model, p0, dp, window=None):
+    """Covariance (borne de Fisher) des paramètres d'un modèle non linéaire.
+
+    model(p) -> électrons attendus sur la grille de obs (tableau) ;
+    dp : pas des dérivées numériques (différences centrées) ;
+    bruit : obs.meta['noise'] (bins indépendants).
+    """
+    sig = obs.meta["noise"].to_value(u.electron)
+    w = np.ones(sig.shape, bool) if window is None else window
+    p0 = np.asarray(p0, float)
+    J = []
+    for i in range(len(p0)):
+        e = np.zeros_like(p0)
+        e[i] = dp[i]
+        J.append((np.asarray(model(p0 + e)) - np.asarray(model(p0 - e)))[w] / (2 * dp[i]))
+    J = np.column_stack(J)
+    wt = 1.0 / sig[w] ** 2
+    return np.linalg.inv(J.T @ (J * wt[:, None]))
+
+
+def joint_line_fit(obs, template, lines, v0=0.0, s0=20.0, dv=1.0, ds=1.0,
+                   half_window_fwhm=8.0, fwhm=None, groups=None):
+    """Ajustement conjoint de type ORCS (B1) : amplitudes libres, vitesse et
+    dispersion COMMUNES à toutes les raies, fond constant.
+
+    template(lam0, v_kms, sigma_kms) -> électrons attendus de la raie seule
+    (même grille que obs). lines : {nom: (lam0 Å, électrons totaux L)}.
+    groups : {nom_sortie: [noms]} pour un SNR de somme (ex. [SII]).
+    Retourne {'snr': {nom: SNR}, 'sigma_v': km/s, 'sigma_sigma': km/s}.
+    """
+    names = list(lines)
+    lam = obs.wavelength.to_value(u.AA)
+    win = np.zeros(lam.shape, bool)
+    for n in names:
+        fw = fwhm(lines[n][0]) if fwhm is not None else 2.0
+        win |= np.abs(lam - lines[n][0]) <= half_window_fwhm * fw
+    cache = {}
+
+    def prof(n, v, s):
+        k = (n, round(v, 6), round(s, 6))
+        if k not in cache:
+            cache[k] = np.asarray(template(lines[n][0], v, s), float)
+        return cache[k]
+
+    def model(p):
+        a, v, s, b = p[:len(names)], p[-3], p[-2], p[-1]
+        return sum(a[i] * prof(n, v, s) for i, n in enumerate(names)) + b
+
+    p0 = np.r_[np.ones(len(names)), v0, s0, 0.0]
+    dp = np.r_[np.full(len(names), 1e-3), dv, ds, 1.0]
+    cov = fisher_covariance(obs, model, p0, dp, window=win)
+    L = np.array([lines[n][1] for n in names])
+    snr = {n: float(1.0 / np.sqrt(cov[i, i])) for i, n in enumerate(names)}
+    for g, members in (groups or {}).items():
+        idx = [names.index(m) for m in members]
+        gL = np.zeros(len(p0))
+        gL[idx] = L[idx]
+        snr[g] = float(L[idx].sum() / np.sqrt(gL @ cov @ gL))
+    return {"snr": snr, "sigma_v": float(np.sqrt(cov[-3, -3])),
+            "sigma_sigma": float(np.sqrt(cov[-2, -2]))}
