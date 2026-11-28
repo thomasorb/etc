@@ -221,11 +221,19 @@ def fts_cubes(spec, n, variant, sc):
         bands = [group_band_AA(g, n["v_kms"]) for g in groups]
         lo, hi = min(b[0] for b in bands), max(b[1] for b in bands)
         win = (lo * u.AA, hi * u.AA)
-        scene = masked(crop_to_bandwidth(sc.full, win), bands)
-        comps = {k: masked(crop_to_bandwidth(v, win), bands) for k, v in sc.comp.items()
+        tr = spec["transmission"]
+        if callable(tr):  # transmission(lambda) terme par terme, appliquée à la scène
+            tt = np.asarray(tr(sc.sky.wavelength), float)
+            app = lambda s_, tt=tt: sitelle.apply_transmission(s_, tt)
+            thr = 1.0
+        else:
+            app = lambda s_: s_
+            thr = tr
+        scene = masked(crop_to_bandwidth(app(sc.full), win), bands)
+        comps = {k: masked(crop_to_bandwidth(app(v), win), bands) for k, v in sc.comp.items()
                  if lo <= k <= hi}
-        lw = lambda s, win=win, bands=bands: masked(crop_to_bandwidth(s, win), bands)
-        kw = dict(throughput=spec["transmission"], R_halpha=float(spec["R"]), bandwidth=win,
+        lw = lambda s, win=win, bands=bands, app=app: masked(crop_to_bandwidth(app(s), win), bands)
+        kw = dict(throughput=thr, R_halpha=float(spec["R"]), bandwidth=win,
                   order=spec["order"])
         if "modulation_efficiency_curve" in spec:
             mc = spec["modulation_efficiency_curve"]
@@ -247,7 +255,7 @@ def fts_cube_time(spec, det, cube, elem, variant, sc):
     fname, sel, scene, comps, lw, kw = cube
     nb, pix = element_pixels(elem, spec["pixel_arcsec"])
     ins = ScanningInterferometer(pixel_size=pix * u.arcsec, binning=nb, detector=det,
-                                 zpd_fraction=0.2, oversample=OS, cameras=spec["cameras"],
+                                 zpd_fraction=spec.get("zpd_fraction", 0.2), oversample=OS, cameras=spec["cameras"],
                                  frame_policy=frame_policy(spec, det),
                                  overhead_per_step=spec.get("overhead_per_step_s", 0) * u.s,
                                  **kw)

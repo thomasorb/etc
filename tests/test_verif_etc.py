@@ -713,3 +713,21 @@ def test_b8_detector_library():
     assert not detectors.make("emccd_em").photon_counting
     q = detectors.make("qcmos")
     assert q.emccd_gain is None and q.cic == 0 and q.bias_noise.value == pytest.approx(0.27)
+
+
+def test_a8_airglow_component_names():
+    """etc/sky.py : 'airglow_lines' = colonne SkyCalc flux_ael (raies, très
+    piquée : pic > 1000 x médiane entre 6500 et 6900 Å) ; 'airglow_continuum'
+    = flux_arc (lisse : pic < 2 x médiane). Noms inversés avant le
+    2026-11-28. Source : documentation ESO SkyCalc."""
+    import contextlib, io, warnings
+    from etc.sky import SkySpectrum
+    with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        s = SkySpectrum.dark()
+    lam = s.wavelength.to_value(u.AA)
+    m = (lam > 6500) & (lam < 6900)
+    lines = s.components["airglow_lines"].value[m]
+    cont = s.components["airglow_continuum"].value[m]
+    assert lines.max() > 1000 * np.median(lines)
+    assert cont.max() < 2 * np.median(cont)

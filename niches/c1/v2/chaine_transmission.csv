@@ -1,0 +1,7 @@
+instrument,terme,non_modulee,EM,modulee
+SITELLE,miroir²=0.817 ; optique=0.640 ; filtre SN3=0.984 ; QE=0.921,0.4745,0.8223,0.3902
+C1 (nominale),"télescope=0.709 ; optique=0.602 ; filtre=1 (créneau) ; QE=0,900",0.3843,0.7200,0.2767
+C1 (optimisée),"télescope=0.876 ; optique=0.640 ; filtre=1 (créneau) ; QE=0,900",0.5050,0.7200,0.3636
+THESEE,"globale 0,35 (non détaillée)",0.3500,0.9000,0.3150
+"atmosphère, site sombre","10^(-0,4 x 0.08 x 1.2)",0.9154,,
+"atmosphère, site OMM","10^(-0,4 x 0.15 x 1.2)",0.8472,,

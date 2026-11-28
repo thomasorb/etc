@@ -83,8 +83,10 @@ class SkySpectrum(Spectrum):
             "zodiacal": "flux_zl",
             "thermal_ice": "flux_tie",
             "thermal_mirror": "flux_tme",
-            "airglow_continuum": "flux_ael",
-            "airglow_lines": "flux_arc",
+            # SkyCalc : flux_ael = raies d'émission atmosphérique (OH, O2...),
+            # flux_arc = continu résiduel d'airglow (noms inversés avant le 2026-11-28)
+            "airglow_lines": "flux_ael",
+            "airglow_continuum": "flux_arc",
         }
 
         components = {}

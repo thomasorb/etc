@@ -1,0 +1,12 @@
+instrument,champ_arcmin,t_point_h,heures_par_an,site,variante_transmission
+SITELLE,11,2.875,160,sombre,"ORB (Calar Alto 3,5 m)"
+SITELLE_CFHT,11,2.721,160,sombre,"ORB (CFHT 3,6 m)"
+THESEE,12,2.516,280,OMM,"globale 0,35"
+C1_x1,37,20.01,800,OMM,nominale
+C1_x4,37,5.003,800,OMM,nominale
+C1_x1,37,15.24,800,OMM,optimisée
+C1_x4,37,3.81,800,OMM,optimisée
+C1_x1,37,14.21,800,sombre,nominale
+C1_x4,37,3.552,800,sombre,nominale
+C1_x1,37,10.74,800,sombre,optimisée
+C1_x4,37,2.685,800,sombre,optimisée

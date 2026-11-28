@@ -2,7 +2,7 @@
 
 **État au 2026-11-27 : A, B et C sont faits. Rien n'est commité.**
 
-- **Tests :** `python -m pytest tests/test_verif_etc.py -q` (env `optics` : pytest 9.1.1, astropy 8.0.3) donne **37 réussis, 4 `xfail`, 1 ignoré**.
+- **Tests :** `python -m pytest tests/test_verif_etc.py -q` (env `optics` : pytest 9.1.1, astropy 8.0.3) donne **38 réussis, 4 `xfail`, 1 ignoré**.
   - Un `xfail` est un écart connu, documenté par un test qui échouera volontairement le jour où l'écart sera corrigé.
   - Le test ignoré est celui de Dragonfly (A11), non testable faute de conditions publiées.
 - **Suite existante :** 4 échecs antérieurs à ce travail (`test_filter`, `test_interf` ×2, `test_spectro`), non touchés.
@@ -161,6 +161,7 @@ Tableau du point d'étape (premier comparatif, R = 5000, ordre maximal, une imag
 - **Raies OH : OK.** Le ciel ESO SkyCalc sombre de Paranal (grille de 0,024 Å) traite les raies OH une par une (`test_a8_oh_lines_resolved`).
 - **Lune :** paramétrable via les fichiers `dark` et `grey`.
 - **Écart 1 :** les longueurs d'onde de SkyCalc sont **dans le vide**, celles des raies nébulaires de l'ETC **dans l'air** (1,8 Å d'écart à Hα). Effet faible sur le SNR, mais la coïncidence des raies avec les raies OH est décalée.
+- **Écart corrigé le 2026-11-28 :** dans `etc/sky.py`, les noms `airglow_lines` et `airglow_continuum` étaient inversés par rapport aux colonnes SkyCalc (`flux_ael` = raies). Test `test_a8_airglow_component_names`.
 - **Écart 2 :** la **masse d'air n'est pas paramétrable**, car les fichiers sont à masse d'air 1. Il faudrait d'autres fichiers SkyCalc (ouvert).
 
 ### A9. Multibande
