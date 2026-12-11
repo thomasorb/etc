@@ -1,14 +1,62 @@
+"""
+Ciel nocturne : `SkySpectrum` (ESO SkyCalc, Paranal) et ciels préréglés (`preset`, `PRESETS`).
+
+Un seul modèle mesuré est disponible : ESO SkyCalc pour Paranal (data/sky/dark.fits et grey.fits :
+masse d'air 1, PWV 3,5 mm, flux solaire 130 sfu ; raies OH résolues à 0,03 Å). Les autres ciels en sont
+déduits par des facteurs sur le continuum (rouge / bleu, frontière SPLIT_NM) et sur les raies OH.
+
+PRESETS est la seule table de ciels : `preset(nom)` et `Simulation(sky=nom)` la lisent toutes deux.
+Les clés extinction et airmass ne servent qu'à Simulation (extinction des raies de la cible).
+"""
 from __future__ import annotations
 
 from pathlib import Path
 
+import contextlib
 import copy
+import io
+import warnings
 
+import numpy as np
 import astropy.units as u
 from astropy.io import fits
 
 from .spectrum import Spectrum
 from astropy.constants import h, c
+
+SPLIT_NM = 580.0                      # frontière rouge / bleu (continuum, extinction)
+
+
+def _gray(dmag):
+    """Décalage gris de dmag mag/arcsec² (négatif = plus brillant) : facteur sur tout le ciel."""
+    k = 10 ** (-0.4 * dmag)
+    return dict(base="dark", continuum_scale=[k, k], lines_scale=k)
+
+
+PRESETS = {
+    # ciels du plan de recherche (continu ×, raies OH inchangées) et extinction des raies de la cible
+    "omm_reference": dict(base="dark", continuum_scale=[1.41, 1.6], lines_scale=1.0,
+                          extinction=[0.15, 0.22], airmass=1.3),
+    "omm_zenith": dict(base="dark", continuum_scale=[1.17, 1.29], lines_scale=1.0,
+                       extinction=[0.15, 0.22], airmass=1.0),
+    "maunakea_dark": dict(base="dark", continuum_scale=[0.89, 0.89], lines_scale=1.0,
+                          extinction=[0.08, 0.16], airmass=1.2),
+    "paranal_dark": dict(base="dark", continuum_scale=[1.0, 1.0], lines_scale=1.0,
+                         extinction=[0.0, 0.0], airmass=1.0),
+    # sites par décalage gris (ancien etc.skies, énoncé B5) : HYPOTHÈSES, sauf Paranal
+    "paranal": _gray(0.0),            # mesuré (ESO SkyCalc)
+    "mauna_kea": _gray(0.0),          # hypothèse : identique à Paranal (pas de modèle disponible)
+    "calar_alto": _gray(-0.4),        # hypothèse : Paranal + 0,4 mag/arcsec² plus brillant
+    "omm": _gray(-1.0),               # hypothèse : Paranal + 1 mag/arcsec² plus brillant (énoncé B5)
+}
+NOTES = {
+    "paranal": "mesuré (ESO SkyCalc)",
+    "mauna_kea": "hypothèse : identique à Paranal (pas de modèle disponible)",
+    "calar_alto": "hypothèse : Paranal + 0,4 mag/arcsec² plus brillant",
+    "omm": "hypothèse : Paranal + 1 mag/arcsec² plus brillant (énoncé B5)",
+    "omm_reference": "plan de recherche : Paranal sombre, continu x1,41 (rouge) / x1,6 (bleu)",
+    "omm_zenith": "mesures SQM / TESS-W : continu x1,17 (rouge) / x1,29 (bleu)",
+}
 
 class SkySpectrum(Spectrum):
     """
@@ -171,13 +219,6 @@ class SkySpectrum(Spectrum):
 
         return cls.load(
             "grey"
-        )
-
-    @classmethod
-    def bright(cls):
-
-        return cls.load(
-            "bright"
         )
 
     # ==========================================================
@@ -395,3 +436,39 @@ class SkySpectrum(Spectrum):
         return self._clone(
             flux=energy_flux
         )
+
+
+# ======================================================================
+# Ciels préréglés
+# ======================================================================
+def build(base="dark", continuum_scale=1.0, lines_scale=1.0, crop=None, **_):
+    """Ciel SkyCalc `base` ('dark' | 'grey') en densité d'énergie (erg/s/cm²/Å/arcsec²), continuum
+    multiplié par continuum_scale (nombre ou [rouge, bleu], frontière SPLIT_NM) et raies OH par
+    lines_scale. crop : (λmin, λmax) Quantity. Les autres clés (extinction, airmass) sont ignorées."""
+    with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sky = SkySpectrum.load(base)
+        lines = sky.components["airglow_lines"]
+        lam_nm = sky.wavelength.to_value(u.nm)
+        cs = continuum_scale
+        cr, cb = (float(cs), float(cs)) if np.isscalar(cs) else (float(cs[0]), float(cs[1]))
+        cont = np.where(lam_nm > SPLIT_NM, cr, cb)
+        sky = sky._clone(flux=float(lines_scale) * lines + cont * (sky.flux - lines))
+        sky = sky.to_energy_flux()
+    if crop is not None:
+        from .common import crop_to_bandwidth
+        sky = crop_to_bandwidth(sky, crop)
+    return sky
+
+
+def preset(name="paranal", moon=None, crop=None):
+    """Ciel préréglé de PRESETS ; moon ('dark' | 'grey') remplace la base SkyCalc."""
+    if name not in PRESETS:
+        raise ValueError(f"ciel inconnu {name!r} ({', '.join(PRESETS)})")
+    spec = dict(PRESETS[name])
+    if moon is not None:
+        spec["base"] = moon
+    out = build(crop=crop, **spec)
+    out.meta["sky_preset"] = name
+    out.meta["hypothese_ciel"] = NOTES.get(name, "")
+    return out

@@ -34,13 +34,12 @@ from dataclasses import dataclass, field
 import warnings
 
 import numpy as np
-import scipy.fft
 import astropy.units as u
 from astropy.constants import h, c
 
 from .spectrum import Spectrum
 from .interferogram import Interferogram, fts_sampling, FWHM_SINC_COEFF
-from .detector import Detector, _variance
+from .detector import Detector
 from .common import LAMBDA_HALPHA, crop_to_bandwidth
 from .constants import CONTINUOUS_OVERSAMPLING, LAMBDA_OIII
 

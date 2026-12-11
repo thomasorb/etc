@@ -3,7 +3,7 @@ import sys, warnings
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # racine du dépôt
 import astropy.units as u
-from etc.skies import sky
+from etc.sky import preset
 from etc.emission import EmissionLineSpectrum
 from etc.telescope import Telescope
 from etc.detector import Detector
@@ -12,7 +12,7 @@ from etc.snr import line_snr_fit
 
 warnings.simplefilter("ignore")
 band = (6465 * u.AA, 6862 * u.AA)                         # SN3
-ciel = sky("paranal", "dark", crop=band)                   # erg/s/cm²/Å/arcsec²
+ciel = preset("paranal", "dark", crop=band)                   # erg/s/cm²/Å/arcsec²
 hii = EmissionLineSpectrum.hii_region(ciel.wavelength, 1e-15 * u.erg / u.s / u.cm**2 / u.arcsec**2)
 scene = ciel + hii                                         # même grille : addition directe
 tel = Telescope(collecting_area=1.5884 * u.m**2)           # OMM 1,6 m, obscuration 21 % (manuel OMM 1997)

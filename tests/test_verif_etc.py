@@ -474,7 +474,8 @@ def test_a7_emccd_models():
     Comptage : efficacité 0,91 ; var = N (exp(λ) - 1), N = n_pix n_img.
     CIC et obscurité par image et par pixel. Source : detector.py (fiche
     Nüvü HNu 1024 v3.4.7)."""
-    from etc.detectors import emccd
+    from etc.detector import Detector
+    emccd = Detector.emccd
     em, pc = emccd("em"), emccd("pc")
     t = 1.0 * u.s
     nf = em.n_frames(t)
@@ -493,7 +494,8 @@ def test_a7_chip_vs_software_binning():
     obscurité de tous les pixels. Binning logiciel (défaut) : par pixel.
     Source : définition, énoncé A7."""
     from etc.fts import ChipBinnedDetector
-    from etc.detectors import emccd
+    from etc.detector import Detector
+    emccd = Detector.emccd
     em = emccd("em")
     chip = ChipBinnedDetector.from_detector(em, 16)
     t = 1.0 * u.s
@@ -507,7 +509,8 @@ def test_a7_chip_vs_software_binning():
 def test_a7_one_frame_per_step():
     """frame_policy='per_step' : exactement une image par pas (énoncé A7 :
     SITELLE + EMCCD lit 1 image par pas)."""
-    from etc.detectors import emccd
+    from etc.detector import Detector
+    emccd = Detector.emccd
     ins = sfts(detector=emccd("em"), frame_policy="per_step", order=8,
                bandwidth=(6480 * u.AA, 6850 * u.AA))
     obs = ins.observe(scene(1e-17), TEL, 2000 * u.s)
@@ -520,8 +523,8 @@ def test_a7_one_frame_per_step():
 # ======================================================================
 
 def _sky(site="paranal", moon="dark"):
-    from etc import skies
-    return skies.sky(site, moon=moon, crop=(6800 * u.AA, 6900 * u.AA))
+    from etc import sky as skies
+    return skies.preset(site, moon=moon, crop=(6800 * u.AA, 6900 * u.AA))
 
 
 def test_a8_oh_lines_resolved():
@@ -629,10 +632,10 @@ def test_a11_lvm_published_depth():
         pytest.skip("niches/ absent (~/Astro/Poste ULaval/code_etc/niches)")
     sys.path.insert(0, str(niches))
     import compare_niches_v2 as cv
-    from etc import skies
+    from etc import sky as skies
     from etc.spectrograph import Spectrograph
     from etc.common import crop_to_bandwidth
-    sky = skies.sky("paranal", crop=(6400 * u.AA, 6700 * u.AA))
+    sky = skies.preset("paranal", crop=(6400 * u.AA, 6700 * u.AA))
     R = (6e-18 * cv.SB / cv.rayleigh_to_sb(1.0, 6562.8)).decompose().value
     sc = cv.Scene({"Ha_R": R, "ratios": {"Ha": 1.0}, "v_kms": 300}, sky)
     spec = cv.resolve("lvm")
@@ -689,7 +692,7 @@ def test_b4_optimal_frame_time():
 
 def test_b5_sky_presets():
     """B5 : OMM = Paranal + 1 mag/arcsec² (x 2,512), signalé comme hypothèse."""
-    from etc import skies
+    from etc import sky as skies
     a, b = _sky("paranal"), _sky("omm")
     assert b.flux.value.sum() / a.flux.value.sum() == pytest.approx(10**0.4, rel=1e-6)
     assert "hypothèse" in b.meta["hypothese_ciel"]
@@ -714,11 +717,11 @@ def test_b7_modulation_curve():
 
 def test_b8_detector_library():
     """B8 : bibliothèque (CCD, EMCCD amplifié / comptage, qCMOS)."""
-    from etc import detectors
-    assert detectors.make("ccd").bias_noise.value == 3.5
-    assert detectors.make("emccd_pc").photon_counting
-    assert not detectors.make("emccd_em").photon_counting
-    q = detectors.make("qcmos")
+    from etc.detector import Detector
+    assert Detector.ccd().bias_noise.value == 3.5
+    assert Detector.emccd("pc").photon_counting
+    assert not Detector.emccd("em").photon_counting
+    q = Detector.qcmos()
     assert q.emccd_gain is None and q.cic == 0 and q.bias_noise.value == pytest.approx(0.27)
 
 
@@ -838,7 +841,7 @@ def test_continuous_loses_modulation_vs_step_scan():
 def test_pc_efficiency_controls():
     """Efficacité du comptage η² x / (e^m - 1), m = η x + CIC (+ D t) :
     0,74 ± 0,01 à x = 0,01 et 0,85 ± 0,01 à x = 0,04 (demande v5)."""
-    from etc.emccd import pc_efficiency
+    from etc.detector import pc_efficiency
     assert pc_efficiency(0.01, 0.91, 0.002, 0.0004 / 16.7) == pytest.approx(0.74, abs=0.01)
     assert pc_efficiency(0.04, 0.91, 0.002, 0.0004 / 16.7) == pytest.approx(0.85, abs=0.01)
 
@@ -846,7 +849,7 @@ def test_pc_efficiency_controls():
 def test_framed_emccd_variance():
     """FramedEMCCD : trames non entières, fond non multiplié par η,
     pixels natifs par pixel de calcul."""
-    from etc.emccd import FramedEMCCD
+    from etc.detector import FramedEMCCD
     d = FramedEMCCD.hnu1024("pc", fps=10.0, cic=0.002, dark=0.0004, pixels_per_element=2.0)
     T, x = 0.35, 0.05                     # 3,5 trames ; x photo-e/pixel/trame
     N = 2.0 * 3.5

@@ -11,7 +11,7 @@ import pytest
 from etc.fts import ScanningInterferometer
 from etc.telescope import Telescope
 from etc.spectrum import Spectrum
-from etc import detectors
+from etc.detector import Detector
 
 TEL = Telescope(collecting_area=1.5884 * u.m**2)
 
@@ -25,7 +25,7 @@ def flat_scene(level=1e-17):
 def ins(mode, k=8):
     return ScanningInterferometer(
         throughput=0.35, modulation_efficiency=0.9, pixel_size=0.7 * u.arcsec,
-        detector=detectors.emccd(mode), zpd_fraction=0.2, cameras=2,
+        detector=Detector.emccd(mode), zpd_fraction=0.2, cameras=2,
         bandwidth=(4783 * u.AA, 6862 * u.AA), R_halpha=3500, order=0,
         scan_mode="continuous", scan_oversampling=k, frame_policy="optimal")
 

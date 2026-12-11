@@ -25,9 +25,7 @@ Une Quantity astropy est aussi acceptée et convertie.
 
 from __future__ import annotations
 
-import contextlib
 import copy
-import io
 import warnings
 from pathlib import Path
 
@@ -38,7 +36,7 @@ from .common import crop_to_bandwidth
 from .detector import Detector
 from .emission import EmissionLineSpectrum
 from .fts import ScanningInterferometer, r_halpha_for
-from .sky import SkySpectrum
+from . import sky as sky_presets
 from .snr import line_snr_fit
 from .spectrum import Spectrum
 from .telescope import Telescope
@@ -46,7 +44,7 @@ from . import sitelle
 
 PRESETS = Path(__file__).parent / "data" / "simulation"
 SB_UNIT = u.erg / u.s / u.cm**2 / u.arcsec**2
-SPLIT_NM = 580.0                      # frontière rouge / bleu (ciel, extinction)
+from .sky import SPLIT_NM           # frontière rouge / bleu (ciel, extinction)
 
 # Raies (nom ORB, λ au repos en Å) et rapports au flux de référence de chaque type de cible
 # (mêmes valeurs que etc.emission).
@@ -72,16 +70,7 @@ SITELLE_FILTERS = {   # bande (Å), ordre, pas (nm, avant cos de l'angle hors ax
     "SN2": dict(band=(4820, 5130), order=6, step_nm=1680.0, R_ref=5006.84),
     "SN3": dict(band=(6470, 6850), order=8, step_nm=2943.0, R_ref=6562.8),
 }
-SKY_SHORTCUTS = {
-    "omm_reference": dict(base="dark", continuum_scale=[1.41, 1.6], lines_scale=1.0,
-                          extinction=[0.15, 0.22], airmass=1.3),
-    "omm_zenith": dict(base="dark", continuum_scale=[1.17, 1.29], lines_scale=1.0,
-                       extinction=[0.15, 0.22], airmass=1.0),
-    "maunakea_dark": dict(base="dark", continuum_scale=[0.89, 0.89], lines_scale=1.0,
-                          extinction=[0.08, 0.16], airmass=1.2),
-    "paranal_dark": dict(base="dark", continuum_scale=[1.0, 1.0], lines_scale=1.0,
-                         extinction=[0.0, 0.0], airmass=1.0),
-}
+SKY_SHORTCUTS = sky_presets.PRESETS    # une seule table de ciels (etc.sky.PRESETS)
 NUVU_DARK = {"alpha": 7e-5, "gamma": 0.002}
 SHORTCUTS = {"target": "type", "detector": "mode", "sky": None, "filter": "filter"}
 
@@ -396,18 +385,8 @@ class Simulation:
 
     # ------------------------------------------------------------------
     def _sky(self):
-        s = self.config["sky"]
-        with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            sky = SkySpectrum.load(s.get("base", "dark"))
-            lines = sky.components["airglow_lines"]
-            lam_nm = sky.wavelength.to_value(u.nm)
-            cr, cb = _pair(s.get("continuum_scale", 1.0))
-            cont = np.where(lam_nm > SPLIT_NM, cr, cb)
-            sky = sky._clone(flux=float(s.get("lines_scale", 1.0)) * lines + cont * (sky.flux - lines))
-            sky = sky.to_energy_flux()
         lo, hi = self.band
-        return crop_to_bandwidth(sky, ((lo - 5) * u.AA, (hi + 5) * u.AA))
+        return sky_presets.build(crop=((lo - 5) * u.AA, (hi + 5) * u.AA), **self.config["sky"])
 
     def target_lines(self):
         """[(nom, λ observé Å, brillance erg/s/cm²/arcsec²)] après extinction atmosphérique."""
