@@ -4,8 +4,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from etc.spectrum import Spectrum
-
 import numpy as np
 import astropy.units as u
 import pytest
@@ -68,23 +66,7 @@ def sinusoidal_spectrum():
     )
 
 
-from etc.sky import SkySpectrum
-from etc.stellar import StellarSpectrum
 from etc.telescope import Telescope
-
-
-@pytest.fixture
-def scene():
-
-    return (
-        SkySpectrum.dark().to_energy_flux()
-        +
-        StellarSpectrum
-            .old_population()
-            .scale_to_surface_brightness(
-                21
-            )
-    )
 
 
 @pytest.fixture
@@ -94,9 +76,3 @@ def telescope():
         collecting_area=8.7*u.m**2,
         throughput=1.0,
     )
-
-
-@pytest.fixture
-def exposure_time():
-
-    return 1*u.s
