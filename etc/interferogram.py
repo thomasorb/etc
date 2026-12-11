@@ -481,6 +481,11 @@ class Interferogram:
             meta=meta,
         )
 
+    def convert_to_orb(self, **params):
+        """orb.fft.RealInterferogram (paramètres d'observation déduits, params les complètent)."""
+        from .orb_bridge import interferogram_to_orb
+        return interferogram_to_orb(self, params)
+
     def plot(self, ax=None, **kwargs):
         import matplotlib.pyplot as plt
 

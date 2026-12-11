@@ -3,3 +3,4 @@ __pycache__/
 *.zip
 .ipynb_checkpoints/
 .pytest_cache/
+docs_spiomm/

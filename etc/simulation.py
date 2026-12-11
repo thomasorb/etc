@@ -1,0 +1,640 @@
+"""
+Simulation : point d'entrée unique de l'ETC.
+
+    from etc.simulation import Simulation
+
+    sim = Simulation("thesee")                        # préréglage (etc/data/simulation/thesee.yaml)
+    sim = Simulation("mon_cas.yaml", exposure_h=5)    # fichier d'entrée + surcharges
+    sim = Simulation("sitelle", filter="SN2", target="planetary_nebula", oiii=5e-16)
+
+    spec = sim.run()          # spectre « réel » (bruité), Spectrum de l'ETC, en e- par bin
+    sim.snr                   # SNR attendu (Fisher) de chaque raie
+    sim.plot()                # interférogramme et spectre, avec et sans bruit
+    fit = sim.fit_orb()       # fit ORB (sinc) du spectre bruité ; spec.convert_to_orb() pour ORB/ORCS
+
+Le fichier d'entrée (YAML) a sept sections : telescope, sky, target, instrument, mode, detector,
+observation. Un préréglage peut en hériter d'un autre (clé `base`). Les kwargs du constructeur
+surchargent le fichier à la volée :
+  - un nom de clé seul, s'il n'existe que dans une section : exposure_h=5, R=5000, scan="step" ;
+  - « section.clé » ou « section__clé » si le nom est ambigu : detector__dark=0.002 ;
+  - une section entière par un dict (fusionné) : sky={"airmass": 1.5} ;
+  - quelques raccourcis : target="planetary_nebula", detector="pc", sky="omm_reference".
+Unités implicites (nombres simples) : heures, nm, arcsec, m², erg/s/cm²/arcsec², km/s, e-, e-/s.
+Une Quantity astropy est aussi acceptée et convertie.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import copy
+import io
+import warnings
+from pathlib import Path
+
+import numpy as np
+import astropy.units as u
+
+from .common import crop_to_bandwidth
+from .detector import Detector
+from .emission import EmissionLineSpectrum
+from .fts_modes import ScanningInterferometer, r_halpha_for
+from .sky import SkySpectrum
+from .snr import line_snr_fit
+from .spectrum import Spectrum
+from .telescope import Telescope
+from . import sitelle
+
+PRESETS = Path(__file__).parent / "data" / "simulation"
+SB_UNIT = u.erg / u.s / u.cm**2 / u.arcsec**2
+SPLIT_NM = 580.0                      # frontière rouge / bleu (ciel, extinction)
+
+# Raies (nom ORB, λ au repos en Å) et rapports au flux de référence de chaque type de cible
+# (mêmes valeurs que etc.emission).
+LINES = {"Hbeta": 4861.33, "[OIII]4959": 4958.91, "[OIII]5007": 5006.84, "[OI]6300": 6300.30,
+         "[NII]6548": 6548.05, "Halpha": 6562.80, "[NII]6583": 6583.45,
+         "[SII]6717": 6716.44, "[SII]6731": 6730.82}
+TARGETS = {
+    "hii_region": dict(ref="halpha", sigma_kms=20, ratios={
+        "Hbeta": 1 / 2.86, "[OIII]4959": 1 / 2.86, "[OIII]5007": 3 / 2.86, "[OI]6300": 0.10 / 2.86,
+        "[NII]6548": 0.30 / 2.86, "Halpha": 1.0, "[NII]6583": 0.90 / 2.86,
+        "[SII]6717": 0.40 / 2.86, "[SII]6731": 0.35 / 2.86}),
+    "planetary_nebula": dict(ref="oiii", sigma_kms=10, ratios={
+        "Hbeta": 1 / 10, "[OIII]4959": 1 / 3, "[OIII]5007": 1.0, "Halpha": 1 / 4}),
+    "agn_nlr": dict(ref="oiii", sigma_kms=150, ratios={
+        "Hbeta": 1 / 5, "[OIII]4959": 1 / 3, "[OIII]5007": 1.0, "[NII]6548": 1 / 8,
+        "Halpha": 1 / 3, "[NII]6583": 1 / 4}),
+    "supernova_remnant": dict(ref="halpha", sigma_kms=80, ratios={
+        "Hbeta": 1 / 4, "[OI]6300": 1 / 2, "[NII]6548": 1 / 3, "Halpha": 1.0, "[NII]6583": 1.0,
+        "[SII]6717": 0.8, "[SII]6731": 0.8}),
+}
+SITELLE_FILTERS = {   # bande (Å), ordre, pas (nm, avant cos de l'angle hors axe), R de référence (Å)
+    "SN1": dict(band=(3630, 3860), order=8, step_nm=1647.0, R_ref=3745.0),
+    "SN2": dict(band=(4820, 5130), order=6, step_nm=1680.0, R_ref=5006.84),
+    "SN3": dict(band=(6470, 6850), order=8, step_nm=2943.0, R_ref=6562.8),
+}
+SKY_SHORTCUTS = {
+    "omm_reference": dict(base="dark", continuum_scale=[1.41, 1.6], lines_scale=1.0,
+                          extinction=[0.15, 0.22], airmass=1.3),
+    "omm_zenith": dict(base="dark", continuum_scale=[1.17, 1.29], lines_scale=1.0,
+                       extinction=[0.15, 0.22], airmass=1.0),
+    "maunakea_dark": dict(base="dark", continuum_scale=[0.89, 0.89], lines_scale=1.0,
+                          extinction=[0.08, 0.16], airmass=1.2),
+    "paranal_dark": dict(base="dark", continuum_scale=[1.0, 1.0], lines_scale=1.0,
+                         extinction=[0.0, 0.0], airmass=1.0),
+}
+NUVU_DARK = {"alpha": 7e-5, "gamma": 0.002}
+SHORTCUTS = {"target": "type", "detector": "mode", "sky": None, "filter": "filter"}
+
+
+# ======================================================================
+# Configuration
+# ======================================================================
+def _load_yaml(path):
+    import yaml
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+def _merge(a, b):
+    out = copy.deepcopy(a)
+    for k, v in (b or {}).items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = _merge(out[k], v)
+        else:
+            out[k] = copy.deepcopy(v)
+    return out
+
+
+def load_config(source="thesee"):
+    """Lit un préréglage (nom) ou un fichier YAML (chemin), avec héritage par `base`."""
+    if isinstance(source, dict):
+        cfg = copy.deepcopy(source)
+    else:
+        p = Path(str(source)).expanduser()
+        if not p.suffix:
+            p = PRESETS / f"{source}.yaml"
+        if not p.exists():
+            raise FileNotFoundError(f"configuration introuvable : {source} "
+                                    f"(préréglages : {', '.join(list_presets())})")
+        cfg = _load_yaml(p)
+    base = cfg.pop("base", None)
+    if base:
+        cfg = _merge(load_config(base), cfg)
+    return cfg
+
+
+def list_presets():
+    return sorted(p.stem for p in PRESETS.glob("*.yaml"))
+
+
+def apply_overrides(cfg, **kw):
+    """Applique les surcharges (voir le docstring du module) et renvoie une nouvelle config."""
+    cfg = copy.deepcopy(cfg)
+    for key, val in kw.items():
+        key = key.replace("__", ".")
+        if "." in key:
+            sec, k = key.split(".", 1)
+            cfg.setdefault(sec, {})[k] = val
+            continue
+        if key in cfg and isinstance(cfg[key], dict):
+            if isinstance(val, dict):
+                cfg[key] = _merge(cfg[key], val)
+            elif key == "sky":
+                if val not in SKY_SHORTCUTS:
+                    raise ValueError(f"ciel inconnu {val!r} ({', '.join(SKY_SHORTCUTS)})")
+                cfg["sky"] = _merge(cfg["sky"], SKY_SHORTCUTS[val])
+            elif key in SHORTCUTS and SHORTCUTS[key]:
+                cfg[key][SHORTCUTS[key]] = val
+            else:
+                raise ValueError(f"{key}= attend un dict (ou un raccourci)")
+            continue
+        owners = [s for s, d in cfg.items() if isinstance(d, dict) and key in d]
+        if key == "filter":
+            owners = ["instrument"]
+        if len(owners) == 1:
+            cur = cfg[owners[0]][key]
+            # un dict s'ajoute à un dict existant (curves={"qe": …} ne change que la QE) ; None l'efface
+            cfg[owners[0]][key] = _merge(cur, val) if isinstance(cur, dict) and isinstance(val, dict) else val
+        elif not owners:
+            raise KeyError(f"paramètre inconnu {key!r} : préciser la section (ex. instrument__{key}=…)")
+        else:
+            raise KeyError(f"{key!r} est ambigu ({', '.join(owners)}) : écrire section__{key}=…")
+    return cfg
+
+
+def _val(x, unit):
+    """Nombre simple (unité implicite) ou Quantity convertie."""
+    if x is None:
+        return None
+    if isinstance(x, u.Quantity):
+        return x.to_value(unit)
+    return float(x)
+
+
+def _pair(x):
+    if x is None:
+        return (0.0, 0.0)
+    if np.isscalar(x):
+        return (float(x), float(x))
+    return (float(x[0]), float(x[1]))
+
+
+# ======================================================================
+# Simulation
+# ======================================================================
+class Simulation:
+    """Point d'entrée de l'ETC : une configuration, une simulation, ses figures et son fit.
+
+    Parameters
+    ----------
+    config : str | Path | dict
+        Préréglage (« thesee », « sitelle », voir `list_presets()`), fichier YAML ou dict.
+    **overrides
+        Surcharges de la configuration (voir le docstring du module).
+    """
+
+    def __init__(self, config="thesee", **overrides):
+        self.config = apply_overrides(load_config(config), **overrides)
+        self.results = None
+        self._build()
+
+    # ------------------------------------------------------------------
+    def __repr__(self):
+        c = self.config
+        return (f"Simulation({c['instrument'].get('name', 'FTS')}, filtre {c['instrument']['filter']}, "
+                f"{c['mode']['scan']}, détecteur {c['detector']['mode']}, cible {c['target']['type']}, "
+                f"{c['observation']['exposure_h']} h)")
+
+    def set(self, **overrides):
+        """Change des paramètres et reconstruit l'instrument (les résultats sont effacés)."""
+        self.config = apply_overrides(self.config, **overrides)
+        self.results = None
+        self._build()
+        return self
+
+    # ------------------------------------------------------------------
+    # Construction
+    # ------------------------------------------------------------------
+    def _build(self):
+        c = self.config
+        self.telescope = Telescope(collecting_area=_val(c["telescope"]["area_m2"], u.m**2) * u.m**2,
+                                   throughput=float(c["telescope"].get("throughput", 1.0)),
+                                   name=c["telescope"].get("name", "Telescope"))
+        self._filter_lam, filt, self.band = self._filter()
+        self.curves = self._curves(self._filter_lam)
+        self.curves["filtre"] = filt
+        self._filter_t = np.prod(list(self.curves.values()), axis=0)
+        self.me_curves = self._curves(self._filter_lam, "me_curves")
+        self._me_t = (np.prod(list(self.me_curves.values()), axis=0) if self.me_curves
+                      else np.ones_like(self._filter_lam))
+        self.instrument = self._instrument()
+
+    def _curves(self, lam, key="curves"):
+        """Courbes de instrument.<key> (curves : transmission hors filtre ; me_curves : facteurs de l'EM), sur lam (Å).
+
+        Chaque entrée : nombre, ou fichier csv « lambda_nm,value » (chemin absolu, ~,
+        ou relatif à etc/data/). Hors du domaine du fichier : valeur du bord.
+        """
+        out = {}
+        for name, v in (self.config["instrument"].get(key) or {}).items():
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                out[name] = np.full_like(lam, float(v))
+                continue
+            path = Path(str(v)).expanduser()
+            if not path.is_absolute():
+                path = PRESETS.parent / path
+            rows = [l for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
+            d = np.array([[float(x) for x in l.split(",")[:2]] for l in rows[1:]])  # rows[0] : en-tête
+            out[name] = np.interp(lam / 10, d[:, 0], d[:, 1])
+        return out
+
+    def modulation_efficiency(self, lam_nm=None):
+        """EM(λ) : scalaire modulation_efficiency × produit des courbes de instrument.me_curves
+        (EM d'ORB pour un filtre SITELLE). λ en nm (défaut : grille du filtre)."""
+        lam_nm = self._filter_lam / 10 if lam_nm is None else np.asarray(lam_nm, float)
+        if self._orb_filter():
+            return np.asarray(sitelle.modulation_efficiency(lam_nm * u.nm), float)
+        me = float(self.config["instrument"].get("modulation_efficiency", 1.0))
+        return me * np.interp(lam_nm, self._filter_lam / 10, self._me_t)
+
+    def throughput_curves(self):
+        """{nom: t(λ)} des courbes, filtre et total (hors EM), λ en nm (clé "lambda_nm")."""
+        lam = self._filter_lam
+        ok = (lam >= self.band[0] - 200) & (lam <= self.band[1] + 200)
+        out = {"lambda_nm": lam[ok] / 10}
+        out.update({k: v[ok] for k, v in self.curves.items()})
+        out["total"] = self._filter_t[ok] * float(self.config["instrument"].get("throughput", 1.0))
+        return out
+
+    def plot_throughput(self, ax=None, include_me=True):
+        """Trace chaque courbe, le filtre et le total (× throughput scalaire, × EM si include_me)."""
+        import matplotlib.pyplot as plt
+        c = self.throughput_curves()
+        if ax is None:
+            _, ax = plt.subplots(figsize=(8, 4.5))
+        lam = c.pop("lambda_nm")
+        tot = c.pop("total")
+        em = self.modulation_efficiency(lam)
+        for k, v in c.items():
+            ax.plot(lam, v, lw=1, label=k)
+        ax.plot(lam, tot, "k", lw=2, label="total (hors EM)")
+        if include_me:
+            me = float(self.config["instrument"].get("modulation_efficiency", 1.0))
+            lab = f"EM ({me:g}" + (" × courbes)" if self.me_curves else ")")
+            ax.plot(lam, tot * em, "k--", lw=1.5, label=f"total × {lab}")
+        ax.set_xlabel("λ (nm)"); ax.set_ylabel("transmission"); ax.set_ylim(0, 1.02)
+        ax.grid(alpha=0.3); ax.legend(fontsize=8)
+        ax.set_title(f"Throughput {self.config['instrument'].get('name', '')} ({self.config['instrument'].get('cameras', 2)} caméras)")
+        return ax
+
+    def _orb_filter(self):
+        """Vrai si le filtre est une courbe SITELLE d'ORB (transmission: orb et filtre nommé)."""
+        ins = self.config["instrument"]
+        return ins.get("transmission") == "orb" and isinstance(ins["filter"], str)
+
+    def _filter(self):
+        """(λ Å, transmission relative, bande (Å, Å)) du filtre choisi."""
+        ins = self.config["instrument"]
+        f = ins["filter"]
+        lam = np.linspace(3500, 9000, 55001)
+        if self._orb_filter():
+            if f not in SITELLE_FILTERS:
+                raise ValueError(f"filtre SITELLE inconnu {f!r} ({', '.join(SITELLE_FILTERS)})")
+            t = np.asarray(sitelle.transmission(f, lam * u.AA, include_atmosphere=False,
+                                                include_telescope=ins.get("include_telescope", True)))
+            lo, hi = SITELLE_FILTERS[f]["band"]
+            return lam, t, (float(lo), float(hi))
+        if isinstance(f, str):
+            path = Path(str(ins.get("filter_file", ""))).expanduser()
+            if not path.exists():
+                raise FileNotFoundError(f"fichier de filtre introuvable : {path} (instrument.filter_file)")
+            import h5py
+            with h5py.File(path, "r") as fh:
+                sig, tt = np.array(fh["axis"]), np.array(fh["data"])
+            t = np.interp(lam, 1e8 / sig[::-1], tt[::-1], left=0, right=0)
+            if ins.get("filter_normalize", False):
+                t = t / t.max()
+            band = ins.get("band_nm")
+            if band is None:
+                ok = np.where(t > 0.01 * t.max())[0]
+                band = (lam[ok[0]] / 10, lam[ok[-1]] / 10)
+            return lam, t, (float(band[0]) * 10, float(band[1]) * 10)
+        bands = [f] if np.isscalar(f[0]) else f          # [lo, hi] ou [[lo, hi], …] en nm (créneau)
+        t = np.zeros_like(lam)
+        for lo, hi in bands:
+            t[(lam >= lo * 10) & (lam <= hi * 10)] = 1.0
+        lo = min(b[0] for b in bands) * 10
+        hi = max(b[1] for b in bands) * 10
+        return lam, t, (float(lo), float(hi))
+
+    def _detector(self):
+        d = self.config["detector"]
+        mode = d["mode"]
+        dark = d.get("dark")
+        if dark is None:
+            dark = NUVU_DARK.get(d.get("model", "alpha"), 0.0)
+        if mode == "ccd":
+            return Detector(bias_noise=_val(d.get("read_noise", 3.0), u.electron) * u.electron,
+                            dark_current=dark * u.electron / u.s)
+        if mode not in ("em", "pc"):
+            raise ValueError("detector.mode : 'ccd', 'em' (EMCCD amplifié) ou 'pc' (comptage)")
+        gain = float(d.get("gain", 5000))
+        return Detector(bias_noise=float(d.get("em_read_noise", 0.1)) * gain * u.electron,
+                        dark_current=dark * u.electron / u.s, cic=float(d.get("cic", 0.0015)),
+                        frame_time=(1 / float(d.get("fps_max", 16.7))) * u.s, emccd_gain=gain,
+                        photon_counting=(mode == "pc"),
+                        pc_efficiency=float(d.get("pc_efficiency", 0.91)))
+
+    def _instrument(self):
+        c = self.config
+        ins, mode, det = c["instrument"], c["mode"], c["detector"]
+        elem = float(ins.get("element_arcsec", 3.0))
+        pix = float(ins["pixel_arcsec"])
+        nb = max(1, int(round(elem / pix)))
+        R = float(ins["R"])
+        R_ref = ins.get("R_ref_nm")
+        if R_ref is None and self._orb_filter():
+            R_ref = SITELLE_FILTERS[ins["filter"]]["R_ref"] / 10
+        R_ha = R if R_ref is None else r_halpha_for(R, float(R_ref) * 10 * u.AA)
+        kw = dict(throughput=float(ins.get("throughput", 1.0)), R_halpha=R_ha,
+                  bandwidth=(self.band[0] * u.AA, self.band[1] * u.AA),
+                  pixel_size=(elem / nb) * u.arcsec, binning=nb, detector=self._detector(),
+                  cameras=int(ins.get("cameras", 2)), zpd_fraction=float(ins.get("zpd_fraction", 0.2)),
+                  oversample=int(ins.get("synthesis_oversample", 4)),
+                  fps_max=float(det.get("fps_max", 16.7)),
+                  pc_lambda_max=float(det.get("pc_lambda_max", 0.1)),
+                  binning_mode=det.get("binning_mode", "software"), name=ins.get("name", "FTS"))
+        if self._orb_filter():
+            kw["me_curve"] = sitelle.modulation_efficiency
+        elif self.me_curves:
+            lam_nm = self._filter_lam / 10
+            kw["me_curve"] = (lam_nm, self.modulation_efficiency(lam_nm))
+        else:
+            kw["modulation_efficiency"] = float(ins.get("modulation_efficiency", 1.0))
+        scan = mode["scan"]
+        if scan == "continuous":
+            kw.update(scan_mode="continuous", order=int(ins.get("order") or 0),
+                      scan_oversampling=float(mode.get("scan_oversampling", 4)))
+        elif scan == "step":
+            order, step = ins.get("order"), ins.get("step_nm")
+            if self._orb_filter() and order is None:
+                order, step = SITELLE_FILTERS[ins["filter"]]["order"], SITELLE_FILTERS[ins["filter"]]["step_nm"]
+            kw["order"] = None if order is None else int(order)
+            if step is not None:
+                kw["step"] = float(step) * np.cos(np.deg2rad(float(ins.get("off_axis_deg", 0.0)))) * u.nm
+            kw["overhead_per_step"] = float(mode.get("overhead_per_step_s", 0.0)) * u.s
+        else:
+            raise ValueError("mode.scan : 'step' ou 'continuous'")
+        kw["overhead_per_cube"] = float(mode.get("overhead_per_cube_s", 0.0)) * u.s
+        fp = det.get("frame_policy")
+        if fp is None:
+            fp = "per_step" if det["mode"] == "ccd" else "optimal"
+        kw["frame_policy"] = fp
+        return ScanningInterferometer(**kw)
+
+    # ------------------------------------------------------------------
+    def _sky(self):
+        s = self.config["sky"]
+        with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sky = SkySpectrum.load(s.get("base", "dark"))
+            lines = sky.components["airglow_lines"]
+            lam_nm = sky.wavelength.to_value(u.nm)
+            cr, cb = _pair(s.get("continuum_scale", 1.0))
+            cont = np.where(lam_nm > SPLIT_NM, cr, cb)
+            sky = sky._clone(flux=float(s.get("lines_scale", 1.0)) * lines + cont * (sky.flux - lines))
+            sky = sky.to_energy_flux()
+        lo, hi = self.band
+        return crop_to_bandwidth(sky, ((lo - 5) * u.AA, (hi + 5) * u.AA))
+
+    def target_lines(self):
+        """[(nom, λ observé Å, brillance erg/s/cm²/arcsec²)] après extinction atmosphérique."""
+        t, s = self.config["target"], self.config["sky"]
+        z = float(t.get("z", 0.0))
+        if t["type"] == "lines":
+            raw = {k: float(v) for k, v in t["lines"].items()}
+        else:
+            if t["type"] not in TARGETS:
+                raise ValueError(f"cible inconnue {t['type']!r} ({', '.join(list(TARGETS) + ['lines'])})")
+            spec = TARGETS[t["type"]]
+            ref = _val(t.get(spec["ref"]), SB_UNIT)
+            if ref is None and spec["ref"] == "halpha" and t.get("halpha_R") is not None:
+                ref = _rayleigh_to_sb(float(t["halpha_R"]), 6562.80)
+            if ref is None:
+                raise ValueError(f"target.{spec['ref']} (erg/s/cm²/arcsec²) est requis pour {t['type']}")
+            raw = {k: r * ref for k, r in spec["ratios"].items()}
+        kr, kb = _pair(s.get("extinction", 0.0))
+        X = float(s.get("airmass", 1.0))
+        out = []
+        for name, sb in raw.items():
+            lam0 = LINES[name] if name in LINES else float(name) * 10
+            lam = lam0 * (1 + z)
+            k = kr if lam / 10 > SPLIT_NM else kb
+            out.append((name, lam, sb * 10 ** (-0.4 * k * X)))
+        return out
+
+    def _scene(self):
+        sky = self._sky()
+        t = self.config["target"]
+        sig = float(t.get("sigma_kms") or TARGETS.get(t["type"], {}).get("sigma_kms", 20))
+        lo, hi = self.band
+        lines = [(n, l, f) for n, l, f in self.target_lines() if lo - 50 <= l <= hi + 50]
+        mk = lambda ll: EmissionLineSpectrum.from_lines(  # noqa: E731
+            sky.wavelength, [(l * u.AA, f * SB_UNIT) for _, l, f in ll], sigma_velocity=sig * u.km / u.s)
+        src = mk(lines)
+        comps = {n: mk([(n, l, f)]) for n, l, f in lines}
+        tf = np.interp(sky.wavelength.to_value(u.AA), self._filter_lam, self._filter_t, left=0, right=0)
+        app = lambda s: crop_to_bandwidth(sitelle.apply_transmission(s, tf),  # noqa: E731
+                                          (lo * u.AA, hi * u.AA))
+        scene = app(sky + src)
+        return scene, {n: app(v) for n, v in comps.items()}, lines, app(sky)
+
+    # ------------------------------------------------------------------
+    # Calcul
+    # ------------------------------------------------------------------
+    def run(self, seed=None):
+        """Simule l'observation et renvoie le spectre bruité (Spectrum, e- par bin).
+
+        Le spectre sans bruit, les interférogrammes, les SNR et la cadence restent dans
+        `self.results` (et `self.snr`, `self.spectrum_model`, `self.interferogram`…)."""
+        c = self.config
+        ins, tel = self.instrument, self.telescope
+        T = float(c["observation"]["exposure_h"]) * u.h
+        seed = c["observation"].get("seed") if seed is None else seed
+        scene, comps, lines, sky = self._scene()
+        with warnings.catch_warnings(record=True) as wlist:
+            warnings.simplefilter("always")
+            interf = ins.make_interferogram(scene, tel, T)
+            t_step = ins.exposure_per_step(T)
+            det, frames = ins._frame_detector(interf, t_step)
+            n_pix = ins.cameras * (1 if ins.binning_mode == "chip" else ins.binning**2)
+            model = interf.with_noise_model(det, t_step, n_pixels=n_pix)
+            noisy = interf.add_noise(det, t_step, rng=np.random.default_rng(seed), n_pixels=n_pix)
+            spec_model = ins.reconstruct(model)
+            spec_noisy = ins.reconstruct(noisy)
+            tpl = {n: ins.reconstruct(ins.make_interferogram(v, tel, T)) for n, v in comps.items()}
+        msgs = sorted({str(w.message) for w in wlist if "cadence" in str(w.message)
+                       or "comptage" in str(w.message) or "repliement" in str(w.message)})
+        for m in msgs:
+            warnings.warn(m, stacklevel=2)
+
+        snr = {}
+        tmax = float(np.max(self._filter_t))
+        for n, l, f in lines:
+            t_l = float(np.interp(l, self._filter_lam, self._filter_t))
+            if self.band[0] <= l <= self.band[1] and t_l > 0.05 * tmax:
+                try:
+                    snr[n] = float(line_snr_fit(spec_model, [tpl[n]], [ins.fwhm_at(l * u.AA)]))
+                except np.linalg.LinAlgError:
+                    snr[n] = float("nan")
+
+        orb_params = self._orb_params(interf, t_step)
+        for s in (spec_model, spec_noisy):
+            s.meta.update(orb=dict(params=orb_params), filter_band_AA=self.band)
+        spec_model.meta["orb"]["interferogram"] = model
+        spec_noisy.meta["orb"]["interferogram"] = noisy
+
+        n = ins.n_steps
+        ovh = ins.cube_overheads().to_value(u.h)
+        self.results = dict(
+            spectrum=spec_noisy, spectrum_model=spec_model, interferogram=model,
+            interferogram_noisy=noisy, scene=scene, sky=sky, lines=lines, snr=snr, frames=frames,
+            warnings=msgs,
+            timing=dict(n_steps=n, t_sample_s=t_step.to_value(u.s), exposure_h=T.to_value(u.h),
+                        overheads_h=ovh, clock_h=T.to_value(u.h) + ovh,
+                        opd_step_nm=interf.opd_step.to_value(u.nm), order=interf.order,
+                        zpd_index=interf.zpd_index),
+            flux_e_s_pix=float(np.sum(ins.detected_spectrum(scene, tel, 1 * u.s).flux.value))
+            / ins.cameras / ins.binning**2 / ins.detector.detection_efficiency)
+        return spec_noisy
+
+    def _orb_params(self, interf, t_step):
+        ins = self.config["instrument"]
+        return dict(step=float(interf.opd_step.to_value(u.nm)), order=int(interf.order),
+                    zpd_index=int(interf.zpd_index), step_nb=int(interf.size),
+                    calib_coeff=1.0, calib_coeff_orig=1.0, nm_laser=float(ins.get("nm_laser", 543.5)),
+                    apodization=1.0, filter_name=str(ins["filter"]) if isinstance(ins["filter"], str) else "custom",
+                    filter_cm1_min=1e8 / self.band[1], filter_cm1_max=1e8 / self.band[0],
+                    exposure_time=float(u.Quantity(t_step).to_value(u.s)), wavenumber=True,
+                    instrument="sitelle", camera=0)
+
+    def _need(self):
+        if self.results is None:
+            self.run()
+        return self.results
+
+    # raccourcis
+    spectrum = property(lambda self: self._need()["spectrum"])
+    spectrum_model = property(lambda self: self._need()["spectrum_model"])
+    interferogram = property(lambda self: self._need()["interferogram"])
+    interferogram_noisy = property(lambda self: self._need()["interferogram_noisy"])
+    snr = property(lambda self: self._need()["snr"])
+
+    def summary(self):
+        """Résumé texte (configuration, échantillonnage, cadence, flux, SNR)."""
+        r = self._need()
+        tm, fr = r["timing"], r["frames"]
+        lines = [repr(self),
+                 f"bande {self.band[0] / 10:.1f}–{self.band[1] / 10:.1f} nm, ordre {tm['order']}, "
+                 f"pas OPD {tm['opd_step_nm']:.1f} nm, {tm['n_steps']} échantillons de {tm['t_sample_s']:.3g} s",
+                 f"pose {tm['exposure_h']:.2f} h + frais {tm['overheads_h']:.2f} h = {tm['clock_h']:.2f} h",
+                 f"flux moyen {r['flux_e_s_pix']:.3g} e-/s/pixel/caméra ; cadence "
+                 f"{fr.get('cadence_hz', float('nan')):.3g} im/s"
+                 + (f", λ_PC {fr['pc_lambda_mean']:.3g}" if "pc_lambda_mean" in fr else ""),
+                 "SNR : " + ", ".join(f"{k} {v:.1f}" for k, v in r["snr"].items())]
+        lines += [f"attention : {m}" for m in r["warnings"]]
+        return "\n".join(lines)
+
+    # ------------------------------------------------------------------
+    # Figures
+    # ------------------------------------------------------------------
+    def _segments(self):
+        """Parties contiguës de la bande où le filtre dépasse 5 % de son maximum (nm)."""
+        lam, t = self._filter_lam, self._filter_t
+        ok = (t > 0.05 * t.max()) & (lam >= self.band[0]) & (lam <= self.band[1])
+        idx = np.flatnonzero(ok)
+        if idx.size == 0:
+            return [(self.band[0] / 10, self.band[1] / 10)]
+        cuts = np.flatnonzero(np.diff(idx) > 1)
+        starts = np.r_[idx[0], idx[cuts + 1]]
+        ends = np.r_[idx[cuts], idx[-1]]
+        return [(lam[a] / 10 - 1, lam[b] / 10 + 1) for a, b in zip(starts, ends)]
+
+    def plot(self, zoom=None, figsize=(11, 7.5)):
+        """Interférogramme (avec et sans bruit) et spectre (avec et sans bruit).
+
+        Le spectre est tracé sur chaque partie du filtre (deux panneaux pour SN2+SN3).
+        zoom : (λmin, λmax) en nm pour un seul panneau de spectre."""
+        import matplotlib.pyplot as plt
+        r = self._need()
+        segs = [tuple(zoom)] if zoom else self._segments()
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(2, len(segs))
+        ax0 = fig.add_subplot(gs[0, :])
+        ig, ign = r["interferogram"], r["interferogram_noisy"]
+        opd = ig.opd.to_value(u.um)
+        ax0.plot(opd, ign.signal.value, color="0.65", lw=0.5, label="avec bruit")
+        ax0.plot(opd, ig.signal.value, color="k", lw=0.7, label="sans bruit")
+        ax0.set_xlabel("OPD (µm)")
+        ax0.set_ylabel("e⁻ par échantillon")
+        ax0.set_title(f"Interférogramme ({r['timing']['n_steps']} échantillons, ordre {ig.order})")
+        ax0.legend(fontsize=8)
+        ax0.grid(alpha=0.3)
+        s, sm = r["spectrum"], r["spectrum_model"]
+        lam, lam_m = s.wavelength.to_value(u.nm), sm.wavelength.to_value(u.nm)
+        for k, (a, b) in enumerate(segs):
+            ax = fig.add_subplot(gs[1, k])
+            m = (lam >= a) & (lam <= b)
+            mm = (lam_m >= a) & (lam_m <= b)
+            ax.plot(lam[m], s.flux.value[m], color="C0", lw=0.6, label="avec bruit")
+            ax.plot(lam_m[mm], sm.flux.value[mm], color="k", lw=0.9, label="sans bruit")
+            top = np.nanmax(sm.flux.value[mm]) if mm.any() else 1.0
+            for n, l, _ in r["lines"]:
+                if n in r["snr"] and a <= l / 10 <= b:
+                    ax.annotate(f"{n} ({r['snr'][n]:.0f})", (l / 10, top), rotation=90, fontsize=7,
+                                color="C3", ha="center", va="bottom", xytext=(0, 4),
+                                textcoords="offset points")
+            ax.set_ylim(top=top * 1.6 if top > 0 else None)
+            ax.set_xlim(a, b)
+            ax.set_xlabel("λ (nm)")
+            if k == 0:
+                ax.set_ylabel("e⁻ par bin")
+                ax.legend(fontsize=8, loc="upper left")
+            ax.grid(alpha=0.3)
+        fig.suptitle(repr(self) + " — spectre : raie (SNR attendu)", fontsize=9)
+        fig.tight_layout()
+        return fig
+
+    # ------------------------------------------------------------------
+    # ORB
+    # ------------------------------------------------------------------
+    def fit_orb(self, lines=None, noisy=True, fmodel="sincgauss", **kwargs):
+        """Fit ORB (orb.fft.Spectrum.fit) du spectre simulé.
+
+        lines : noms ORB (défaut : raies de la cible dans le filtre). Par défaut, modèle
+        sincgauss (les raies simulées ont une largeur gaussienne sigma_kms), une vitesse et un
+        élargissement communs. kwargs : ceux d'ORB (pos_def, pos_cov, sigma_def, sigma_cov…).
+        Les erreurs d'ORB suivent sa propre convention (bruit de la partie complexe, mise à
+        l'échelle par le chi² réduit) : le SNR attendu est `self.snr` (borne de Fisher)."""
+        r = self._need()
+        spec = r["spectrum"] if noisy else r["spectrum_model"]
+        if lines is None:
+            lines = [n for n in r["snr"] if n in LINES]
+        t = self.config["target"]
+        kwargs.setdefault("pos_def", "1")
+        kwargs.setdefault("pos_cov", float(t.get("velocity_kms", 0.0)))
+        if fmodel == "sincgauss":
+            kwargs.setdefault("sigma_def", "1")
+            kwargs.setdefault("sigma_cov", float(t.get("sigma_kms")
+                                                 or TARGETS.get(t["type"], {}).get("sigma_kms", 20)))
+        return spec.convert_to_orb().fit(list(lines), fmodel=fmodel, **kwargs)
+
+
+def _rayleigh_to_sb(R, lam_AA):
+    """Brillance (erg/s/cm²/arcsec²) d'une raie de R rayleighs à λ."""
+    from astropy.constants import h, c
+    e = (h * c / (lam_AA * u.AA)).to_value(u.erg)
+    sr = (1 * u.arcsec**2).to_value(u.sr)
+    return R * 1e6 / (4 * np.pi) * e * sr

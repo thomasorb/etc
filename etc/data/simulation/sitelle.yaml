@@ -1,0 +1,31 @@
+# SITELLE au CFHT : step-scan, courbes ORB (télescope, optique, filtre, QE, EM), CCD.
+base: thesee
+telescope:
+  name: CFHT 3,6 m
+  area_m2: 8.2
+sky:                           # « sombre » du plan (Mauna Kea)
+  base: dark
+  continuum_scale: [0.89, 0.89]
+  extinction: [0.08, 0.16]
+  airmass: 1.2
+instrument:
+  name: SITELLE
+  filter: SN3                  # SN1 | SN2 | SN3 (ordre et pas d'ORB)
+  transmission: orb            # courbes d'ORB ; throughput et EM ignorés
+  include_telescope: true
+  filter_file: null
+  band_nm: null
+  throughput: 1.0
+  curves: null                 # déjà dans les courbes d'ORB
+  me_curves: null              # EM d'ORB
+  R: 5000
+  R_ref_nm: null               # null : centre du filtre SITELLE
+  pixel_arcsec: 0.32
+  off_axis_deg: 15.35
+mode:
+  scan: step
+  overhead_per_step_s: 4.1
+detector:
+  mode: ccd
+  read_noise: 3.5
+  dark: 0.0

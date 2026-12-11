@@ -15,7 +15,7 @@ band = (6465 * u.AA, 6862 * u.AA)                         # SN3
 ciel = sky("paranal", "dark", crop=band)                   # erg/s/cm²/Å/arcsec²
 hii = EmissionLineSpectrum.hii_region(ciel.wavelength, 1e-15 * u.erg / u.s / u.cm**2 / u.arcsec**2)
 scene = ciel + hii                                         # même grille : addition directe
-tel = Telescope(collecting_area=1.764 * u.m**2)            # OMM 1,6 m
+tel = Telescope(collecting_area=1.5884 * u.m**2)           # OMM 1,6 m, obscuration 21 % (manuel OMM 1997)
 
 det = Detector.hnu1024("alpha", gain=5000, photon_counting=True)   # 16,7 im/s, CIC, η = 0,91
 fts = ScanningInterferometer(

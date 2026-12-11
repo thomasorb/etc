@@ -5,7 +5,8 @@ spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paque
 études (niches du plan de recherche, cas réels THÉSÉE, comparatif de caméras) sont des scripts dans `niches/`.
 
 ```
-etc/                    bibliothèque (voir « API »)
+etc/                    bibliothèque (point d'entrée : simulation.py, voir « Simulation »)
+  data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle)
   data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, bibliothèque stellaire
 niches/
   compare_niches_v2.py  pipeline des niches : scènes, critères SNR ≥ 5, résolution du temps, figures
@@ -18,7 +19,7 @@ run_cases.py, cases.py, make_figure.py, make_table.py   figure 1 de la candidatu
 
 ## Installation
 
-Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest`. Rien à installer : on lance tout depuis la
+Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest` (ORB en plus pour `convert_to_orb`). Rien à installer : on lance tout depuis la
 racine du dépôt (les scripts de `niches/` ajoutent eux-mêmes la racine à `sys.path`).
 
 ```bash
@@ -26,7 +27,84 @@ cd ~/Astro/Python/etc
 python -m pytest -q tests          # quelques échecs connus listés dans niches/VERIF_ETC.md
 ```
 
-## Exemple minimal
+## Point d'entrée : `Simulation`
+
+`etc.simulation.Simulation` est le point d'entrée de l'ETC. Elle lit un fichier d'entrée YAML (télescope, ciel,
+cible, instrument, mode, détecteur, observation) en unités implicites (h, nm, arcsec, m², erg/s/cm²/arcsec²,
+km/s), et tout paramètre peut être changé à la volée par un kwarg.
+
+```python
+from etc.simulation import Simulation
+
+sim = Simulation("thesee")             # préréglage, chemin d'un .yaml ou dict
+spec = sim.run()                       # spectre réel (avec bruit), un etc.spectrum.Spectrum
+sim.plot()                             # interférogramme et spectre, avec et sans bruit, SNR attendu par raie
+sim.summary()                          # temps, cadence, SNR par raie
+sim.snr                                # {"Halpha": 67.2, "[OIII]5007": 44.1, …}
+
+Simulation("thesee", exposure_h=5, detector="em", halpha=3e-16).run()
+Simulation("sitelle", filter="SN2", target="planetary_nebula", oiii=1e-14, R=1000)
+sim.set(sky="omm_zenith", seed=1).run()                # modifie la même simulation
+```
+
+**Préréglages** (`etc/data/simulation/`, `list_presets()`) :
+
+| nom | instrument |
+|---|---|
+| `thesee` | OMM, SN2+SN3 (vrai filtre double), continu ×4, Nüvü en comptage, R(Hα)=3500, ciel « OMM référence » |
+| `thesee_stepscan` | même instrument en step-scan SN3 (ordre 8), CCD 100 kHz, 10,49 s par pas |
+| `sitelle` | CFHT, SN3 (courbes ORB), step-scan, 4,1 s par pas, CCD |
+
+Un fichier YAML perso peut hériter d'un préréglage avec `base: thesee` et ne donner que ce qui change.
+
+**Surcharges** : `exposure_h=5` (clé unique dans tout le fichier), `detector__gain=1000` ou
+`**{"detector.gain": 1000}` (clé ambiguë), `instrument={"R": 5000}` (section entière). Raccourcis : `target="…"`
+(type de cible), `detector="pc|em|ccd"`, `sky="omm_reference|omm_zenith|maunakea_dark|paranal_dark"`,
+`filter="SN1|SN2|SN3|SN23"` ou `filter=[645, 685]` (créneau en nm). Une clé inconnue lève `KeyError`.
+
+**Throughput** : le throughput n'est plus un scalaire. C'est le produit des courbes de `instrument.curves`, du
+filtre et du scalaire `instrument.throughput` (1 par défaut). L'EM est appliquée une seule fois, à part. Chaque courbe
+est un nombre ou un csv « lambda_nm,value » (chemin relatif à `etc/data/`). Pour THÉSÉE (`etc/data/thesee/`) :
+optique de SpIOMM mesurée (Rochon 2006, annexe 3), QE du CCD de SpIOMM (provisoire, en attendant la Nüvü),
+télescope OMM `telescope_omm_cfht2.csv` (2 miroirs approximés par la courbe d'un miroir du CFHT au carré,
+comme ORB le fait pour SpIOMM, ≈ 0,82 à Hα ; aucune mesure de l'OMM trouvée, provisoire). Surface collectrice de l'OMM :
+1,5884 m² = π·0,8² × (1 − 0,21), obscuration centrale de 21 % (manuel OMM 1997, p. 1-1). L'EM est le scalaire `instrument.modulation_efficiency` multiplié par
+les courbes de `instrument.me_curves` (mêmes formats) ; pour THÉSÉE, la 4RT de la séparatrice de SpIOMM (Rochon 2006,
+annexe 3, RT4). Autres courbes disponibles dans `etc/data/thesee/` : `optics_spiomm_sans_creux.csv` (optique sans le
+creux à 740 nm propre à SpIOMM) et `em_alignement_spiomm.csv` (EM(λ) de SpIOMM due au désalignement, Airy ajustée à
+0,70 à 632,8 nm, annexe 4, à utiliser avec `modulation_efficiency=1.0`). `sim.modulation_efficiency(λ_nm)` renvoie
+l'EM(λ). `sim.plot_throughput()` trace chaque courbe et le total ;
+`sim.throughput_curves()` les renvoie. Changer une courbe : `Simulation("thesee", curves={"qe": "chemin.csv"})` (les
+autres courbes restent) ; `curves=None` les retire toutes.
+
+**Résultats** : `sim.results` contient `spectrum`, `spectrum_model` (sans bruit), `interferogram`,
+`interferogram_noisy`, `scene`, `snr`, `frames` (cadence, λ_PC), `timing` (pas, pose, frais, durée totale) et
+`warnings`. Le SNR est la borne de Fisher (`line_snr_fit`) pour les raies où le filtre transmet.
+
+### Vers ORB et ORCS : `convert_to_orb()`
+
+Tout `Spectrum` et tout `Interferogram` ont une méthode `convert_to_orb()`. Pour un spectre issu de `Simulation`,
+ORB recalcule le spectre à partir de l'interférogramme simulé (`orb.fft.RealInterferogram` →
+`RealSpectrum`, mêmes paramètres step/order/zpd_index), ce qui donne un objet prêt pour `fit()`. Pour un autre
+spectre, on obtient un `orb.core.Cm1Vector1d` sur un axe régulier en cm⁻¹.
+
+```python
+orb_spec = spec.convert_to_orb()                       # orb.fft.RealSpectrum
+fit = sim.fit_orb()                                    # raccourci : fit sincgauss des raies de la cible
+fit = orb_spec.fit(["Halpha", "[NII]6583"], fmodel="sincgauss", pos_def="1", pos_cov=0,
+                   sigma_def="1", sigma_cov=20)
+```
+
+ORB doit être importable (`conda activate orb3`). Conventions d'ORB à connaître :
+
+- l'erreur d'ORB vaut √2 × le bruit de l'ETC (ORB ne prend pas le facteur ½ de la partie réelle) ;
+- les flux d'ORB sont en unités « longueur d'onde » (∝ 1/σ²) : les rapports bleu/rouge ne sont pas ceux des pics ;
+- utiliser `fmodel="sincgauss"` : les raies simulées ont σ = 20 km/s, un `sinc` pur donne χ²ᵣ ≈ 5.
+
+Validé : le spectre d'ORB est identique au spectre de l'ETC, et le SNR du flux Hα ajusté par ORB sur 8 tirages
+(SITELLE 217, step-scan 66, continu EM 44) suit la borne de Fisher de l'ETC (213, 91, 53) à la statistique près.
+
+## Exemple bas niveau
 
 Région HII (Hα = 1e-15 erg/s/cm²/arcsec²) vue par THÉSÉE en balayage continu, comptage de photons, filtre SN3 :
 
@@ -43,7 +121,7 @@ band = (6465 * u.AA, 6862 * u.AA)
 ciel = sky("paranal", "dark", crop=band)                 # erg/s/cm²/Å/arcsec²
 sb = 1e-15 * u.erg / u.s / u.cm**2 / u.arcsec**2
 scene = ciel + EmissionLineSpectrum.hii_region(ciel.wavelength, sb)
-tel = Telescope(collecting_area=1.764 * u.m**2)
+tel = Telescope(collecting_area=1.5884 * u.m**2)       # OMM 1,6 m, obscuration 21 % (manuel OMM 1997)
 
 fts = ScanningInterferometer(
     throughput=0.35, modulation_efficiency=0.90, R_halpha=3500, bandwidth=band,
@@ -56,7 +134,7 @@ fts = ScanningInterferometer(
 T = 3 * u.h
 obs = fts.observe(scene, tel, T)                          # spectre attendu, bruit dans obs.meta["noise"]
 gab = fts.observe(EmissionLineSpectrum.from_lines(ciel.wavelength, [(6562.8 * u.AA, sb)]), tel, T)
-print(line_snr_fit(obs, [gab], [fts.fwhm_at(6562.8 * u.AA)]))   # ≈ 112
+print(line_snr_fit(obs, [gab], [fts.fwhm_at(6562.8 * u.AA)]))   # ≈ 107
 print(obs.meta["frames"])                                 # cadence, images/échantillon, λ_PC
 ```
 
@@ -79,7 +157,7 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 | `StellarSpectrum.old_population()`, `.young_population()`… | Continus stellaires (FSPS) ; `scale_to_surface_brightness`, `scale_to_abmag`… |
 | `common.crop_to_bandwidth(spec, (λmin, λmax))` | Coupe un spectre à une bande. |
 | `filter.Filter(center, width, edge, peak_transmission)` | Filtre trapézoïdal analytique ; `apply`, `crop`. |
-| `sitelle.transmission(filtre, λ)`, `apply_transmission(spec, t)`, `modulation_efficiency(λ)`, `atmosphere(λ, X)` | Courbes réelles de SITELLE importées d'ORB. `apply_transmission` sert aussi pour n'importe quelle courbe t(λ), par exemple le vrai filtre SN2+SN3 de THÉSÉE. |
+| `sitelle.transmission(filtre, λ)`, `apply_transmission(spec, t)`, `modulation_efficiency(λ)`, `atmosphere(λ, X)` | Courbes réelles de SITELLE importées d'ORB. `apply_transmission` sert aussi pour n'importe quelle courbe t(λ), par exemple le vrai filtre SN2+SN3 de THÉSÉE. Options `include_atmosphere`, `include_telescope`, `cameras` ; `plot=True` (+ `include_me=True`, `ax=`) trace chaque courbe et le total et renvoie un dict {nom: courbe, "total": t}, pratique dans Jupyter. |
 
 ### Télescope et détecteurs : `etc.telescope`, `etc.detector`, `etc.emccd`, `etc.detectors`, `etc.fts_modes`
 

@@ -1,0 +1,18 @@
+# efficacité quantique du CCD de SpIOMM (Roper LN/CCD-1340/1300)
+# source : Rochon 2006, annexe 3, fonction IDL QE (polynômes de degré 6 en cm-1, évalués) ; cf. Lavigne 2004 fig. 1.4, Grandmont 2005 fig. 4.3
+# PLACE-HOLDER pour THÉSÉE : à remplacer par la QE de la Nüvü HNü 1024
+lambda_nm,value
+375,0.56
+400,0.67
+450,0.82
+500,0.90
+550,0.93
+600,0.92
+656,0.885
+700,0.85
+750,0.80
+800,0.72
+850,0.60
+900,0.45
+950,0.29
+1000,0.15

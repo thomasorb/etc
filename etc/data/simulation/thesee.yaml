@@ -1,0 +1,69 @@
+# THÉSÉE à l'OMM : FTS en balayage continu, filtre double SN2+SN3, Nüvü HNü 1024 en comptage.
+# Unités implicites : h, nm, arcsec, m², erg/s/cm²/arcsec², km/s, e-, e-/s.
+telescope:
+  name: OMM 1,6 m (Ritchey-Chrétien)
+  area_m2: 1.5884              # π·0,8² × (1 − 0,21) : manuel OMM 1997 p. 1-1 (obscuration 21 %)
+  throughput: 1.0              # incluse dans instrument.throughput
+
+sky:                           # « OMM référence » du plan de recherche
+  base: dark                   # ESO SkyCalc Paranal : dark | grey | bright
+  continuum_scale: [1.41, 1.6] # [rouge, bleu] (frontière 580 nm) ; raies OH inchangées
+  lines_scale: 1.0
+  extinction: [0.15, 0.22]     # k (mag/masse d'air) [rouge, bleu], appliqué aux raies de la cible
+  airmass: 1.3
+
+target:
+  type: hii_region             # hii_region | planetary_nebula | supernova_remnant | agn_nlr | lines
+  halpha: 1.0e-15              # erg/s/cm²/arcsec² (ou halpha_R : en rayleighs)
+  oiii: null                   # référence des PN et AGN ([O III]5007)
+  lines: null                  # type lines : {"Halpha": 1e-15, "[SII]6717": 2e-16, 500.7: 3e-16}
+  sigma_kms: 20
+  velocity_kms: 0              # vitesse de départ du fit ORB
+  z: 0.0
+
+instrument:
+  name: THÉSÉE
+  filter: SN23                 # nom (lu dans filter_file), [lo, hi] nm (créneau) ou [[lo, hi], …]
+  filter_file: ~/Astro/Instrumentation/THÉSÉE/filter_SN23.hdf5
+  band_nm: [478.3, 686.2]      # bande utile (null : là où le filtre dépasse 1 % du maximum)
+  throughput: 1.0              # facteur scalaire en plus des courbes (l'ancien 0,35 incluait l'EM)
+  curves:                      # t(λ) multipliées au filtre ; nombre ou csv « lambda_nm,value » (relatif à etc/data/)
+    telescope: thesee/telescope_omm_cfht2.csv   # 2 miroirs : un miroir du CFHT au carré (comme ORB pour SpIOMM),
+                                                # APPROXIMATION, aucune mesure de l'OMM trouvée
+    optique: thesee/optics_spiomm.csv   # SpIOMM mesuré (Rochon 2006), 2 ports ; sans le creux à 740 nm (propre
+                                        # à SpIOMM) : thesee/optics_spiomm_sans_creux.csv
+    qe: thesee/qe_roper1340.csv         # PLACE-HOLDER : CCD de SpIOMM, à remplacer par la QE Nüvü
+  modulation_efficiency: 0.90    # scalaire, multiplié par les courbes de me_curves
+  me_curves:                     # facteurs de l'EM(λ), mêmes formats que curves
+    separatrice: thesee/separatrice_rt4_spiomm.csv   # 4RT de la séparatrice de SpIOMM (Rochon 2006)
+    # alignement: thesee/em_alignement_spiomm.csv    # EM(λ) de SpIOMM (Airy, 0,70 à 632,8 nm) ; avec
+    #                                                # modulation_efficiency: 1.0
+  R: 3500                      # λ / FWHM du sinc à R_ref_nm
+  R_ref_nm: 656.28
+  pixel_arcsec: 0.70
+  element_arcsec: 3.0          # élément du SNR (binning logiciel ≈ element / pixel)
+  cameras: 2
+  zpd_fraction: 0.2
+  order: null                  # null : choisi par l'ETC (0 en continu)
+  step_nm: null
+  synthesis_oversample: 4
+
+mode:
+  scan: continuous             # continuous | step
+  scan_oversampling: 4         # continu : pas = Nyquist / k
+  overhead_per_step_s: 0.0     # step-scan : max(lecture, stabilisation)
+  overhead_per_cube_s: 240     # pointage 120 s + laser 120 s
+
+detector:
+  mode: pc                     # pc (comptage) | em (EMCCD amplifié) | ccd (classique)
+  model: alpha                 # obscurité Nüvü : alpha 7e-5, gamma 0,002 e-/px/s (ou dark: …)
+  dark: null
+  cic: 0.0015
+  gain: 5000
+  read_noise: 3.0              # mode ccd (100 kHz)
+  fps_max: 16.7
+  frame_policy: null           # null : optimal (em, pc), per_step (ccd)
+
+observation:
+  exposure_h: 3.0              # pose sur la cible (sans les frais)
+  seed: null                   # graine du bruit (null : aléatoire)

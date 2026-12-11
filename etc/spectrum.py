@@ -1042,6 +1042,13 @@ class Spectrum:
     # Convert to F_lambda
     # ------------------------------------------------------------------
     
+    def convert_to_orb(self, **params):
+        """Objet ORB équivalent (voir etc.orb_bridge) : orb.fft.RealSpectrum fittable pour un
+        spectre FTS simulé (Simulation.run()), orb.core.Cm1Vector1d sinon. params : paramètres
+        ORB ajoutés ou remplacés."""
+        from .orb_bridge import spectrum_to_orb
+        return spectrum_to_orb(self, **params)
+
     def to_flambda(
         self,
         wavelength_unit=u.AA,

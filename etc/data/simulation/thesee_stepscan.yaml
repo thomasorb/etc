@@ -1,0 +1,10 @@
+# THÉSÉE en step-scan, CCD classique à 100 kHz (overhead = max(lecture 10,49 s, stabilisation 5 s)).
+base: thesee
+instrument:
+  band_nm: [646.5, 686.2]      # moitié SN3 du vrai filtre double (band_nm: [478.3, 515.6] pour SN2)
+  order: 8
+mode:
+  scan: step
+  overhead_per_step_s: 10.49
+detector:
+  mode: ccd
