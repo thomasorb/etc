@@ -9,6 +9,8 @@ etc/                    bibliothèque (point d'entrée : simulation.py, voir « 
   data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle, lvm)
   data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, courbes de THÉSÉE
 examples/               exemple_simulation.py (Simulation), courbes_throughput.py, exemple_bas_niveau.py (API des classes)
+                        ephemeris.ipynb (plan d'observation, indépendant de Simulation)
+docs/                   ephemeris.md
 tools/                  import des courbes ORB
 tests/                  pytest (test_verif_etc.py = vérification complète, test_simulation.py, test_cadence.py…)
 pyproject.toml          paquet installable (pip install -e .)
@@ -220,11 +222,20 @@ donne R pour chaque raie.
 | `line_snr`, `line_snr_diff`, `compare_snr` | Mesures par fenêtres (anciennes). |
 | `monte_carlo_snr(ins, scene, tel, T, λ0, n=200)` | Contrôle empirique (5 à 15 % sous Fisher en FTS). |
 
-### Observabilité : `etc.ephemeris`
+### Observabilité et plan d'observation : `etc.ephemeris`
 
-`Site.omm()`, `Ephemeris(site, year, step)`, puis `.visibility(coord, min_alt, moon=MoonConstraint(...))` donne un
-objet `Visibility` avec les méthodes `t_vis_max()`, `n_nights(t_cube)`, `hours_per_year()`, `monthly()`, `season()`
-et `best_window_airmass(t_cube)`.
+Module autonome, sans `Simulation`, documenté à part dans [`docs/ephemeris.md`](docs/ephemeris.md), avec un
+notebook prêt à l'emploi : [`examples/ephemeris.ipynb`](examples/ephemeris.ipynb). Le site par défaut est l'OMM ;
+on peut prendre `Site.maunakea()`, `Site.paranal()`, `Site.at(lat, lon, alt)` ou `Site.from_name(...)`. Les cibles
+se donnent par nom, par coordonnées ou par `SkyCoord`.
+
+```python
+from etc.ephemeris import Ephemeris, Site, MoonConstraint, plot_night
+eph = Ephemeris(year=2027)                                   # OMM
+eph.plan(["M31", "NGC 891", ("W4", "2h45m +61d")], t_block=3 * u.h, moon=MoonConstraint())
+eph.visibility("NGC 891").plot_map()
+plot_night(["M31", "M33"], "2027-10-15", site=Site.maunakea())
+```
 
 ## Pièges connus
 
