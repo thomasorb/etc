@@ -1,5 +1,5 @@
 """
-Vérifications de l'ETC (branche etc-verif), voir niches/VERIF_ETC.md.
+Vérifications de l'ETC (branche etc-verif), voir ~/Astro/Poste ULaval/code_etc/niches/VERIF_ETC.md.
 
 Chaque test donne la valeur attendue, la tolérance et la source.
 Les écarts connus et non corrigés sont marqués xfail(strict=True) : ils
@@ -13,6 +13,7 @@ import dataclasses
 
 import numpy as np
 import pytest
+from pathlib import Path
 import astropy.units as u
 from astropy.constants import h, c
 
@@ -552,7 +553,10 @@ def test_a9_masking_and_companions():
     présents dans la scène du comparatif v2 (rapports 1/2,95 et 1/2,98).
     Source : énoncé A9."""
     import sys
-    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "niches"))
+    niches = Path.home() / "Astro" / "Poste ULaval" / "code_etc" / "niches"   # hors du dépôt depuis le nettoyage
+    if not (niches / "compare_niches_v2.py").exists():
+        pytest.skip("niches/ absent (~/Astro/Poste ULaval/code_etc/niches)")
+    sys.path.insert(0, str(niches))
     import compare_niches_v2 as cv
     n = {"Ha_R": 10, "ratios": {"Ha": 1, "NII": 0.3, "OIII": 0.6}, "v_kms": 300}
     lines = dict(cv.scene_lines(n))
@@ -620,7 +624,10 @@ def test_a11_lvm_published_depth():
     (Drory et al. 2024, arXiv:2405.01637, sec. V.1 et table 1 ; valeur lue
     dans un résumé de la section, à confirmer). Tolérance 20 %."""
     import sys
-    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "niches"))
+    niches = Path.home() / "Astro" / "Poste ULaval" / "code_etc" / "niches"   # hors du dépôt depuis le nettoyage
+    if not (niches / "compare_niches_v2.py").exists():
+        pytest.skip("niches/ absent (~/Astro/Poste ULaval/code_etc/niches)")
+    sys.path.insert(0, str(niches))
     import compare_niches_v2 as cv
     from etc import skies
     from etc.spectrograph import Spectrograph

@@ -1,6 +1,6 @@
 """Exemple d'utilisation de Simulation, le point d'entrée de l'ETC.
 
-    python scripts/exemple_simulation.py          (depuis la racine du dépôt, env orb3 pour la partie ORB)
+    python examples/exemple_simulation.py         (depuis la racine du dépôt, env orb3 pour la partie ORB)
 """
 import sys
 from pathlib import Path

@@ -1,30 +1,29 @@
 # ETC spectro / FTS (THÉSÉE, SITELLE, SpIOMM)
 
 Calculateur de temps de pose pour spectro-imageurs à transformée de Fourier (step-scan et balayage continu) et
-spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paquet `etc/` est la bibliothèque. Les
-études (niches du plan de recherche, cas réels THÉSÉE, comparatif de caméras) sont des scripts dans `niches/`.
+spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paquet `etc/` est la bibliothèque, et
+`Simulation` en est le point d'entrée. Les études qui l'utilisent sont hors du dépôt (voir « Études »).
 
 ```
 etc/                    bibliothèque (point d'entrée : simulation.py, voir « Simulation »)
   data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle)
   data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, bibliothèque stellaire
-niches/
-  compare_niches_v2.py  pipeline des niches : scènes, critères SNR ≥ 5, résolution du temps, figures
-  config/               instruments.yaml (SITELLE, THÉSÉE thesee12, LVM…), niches.yaml, run.yaml
-  c1/                   plan de recherche (run_c1_v2…v5), cas réels THÉSÉE, comparatif de caméras
-tests/                  pytest (test_verif_etc.py = vérification complète, test_cadence.py, test_binning.py…)
-scripts/                import des courbes ORB, bibliothèque stellaire
-run_cases.py, cases.py, make_figure.py, make_table.py   figure 1 de la candidature (voir la fin)
+examples/               exemple_simulation.py (Simulation), exemple_bas_niveau.py (API des classes)
+tools/                  import des courbes ORB, construction de la bibliothèque stellaire
+tests/                  pytest (test_verif_etc.py = vérification complète, test_simulation.py, test_cadence.py…)
+pyproject.toml          paquet installable (pip install -e .)
 ```
 
 ## Installation
 
-Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest` (ORB en plus pour `convert_to_orb`). Rien à installer : on lance tout depuis la
-racine du dépôt (les scripts de `niches/` ajoutent eux-mêmes la racine à `sys.path`).
+Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest` (ORB en plus pour `convert_to_orb`, env orb3).
+Installation en mode éditable, pour importer `etc` de n'importe où (études, notebooks) :
 
 ```bash
 cd ~/Astro/Python/etc
-python -m pytest -q tests          # quelques échecs connus listés dans niches/VERIF_ETC.md
+pip install -e . --no-deps         # dans orb3 (les dépendances y sont déjà)
+python -m pytest -q tests          # 4 échecs connus : test_interf ×2 (obsolète), test_filter, test_spectro (tolérance)
+python examples/exemple_simulation.py
 ```
 
 ## Point d'entrée : `Simulation`
@@ -138,7 +137,7 @@ print(line_snr_fit(obs, [gab], [fts.fwhm_at(6562.8 * u.AA)]))   # ≈ 107
 print(obs.meta["frames"])                                 # cadence, images/échantillon, λ_PC
 ```
 
-Cet exemple est aussi dans `scripts/exemple_api.py` : `python scripts/exemple_api.py`.
+Cet exemple est aussi dans `examples/exemple_bas_niveau.py` : `python examples/exemple_bas_niveau.py`.
 
 Le principe est toujours le même : une **scène** (`Spectrum` en brillance de surface), un **télescope**, un
 **instrument** avec son **détecteur**, puis `observe()`. Le SNR d'une raie se mesure avec `line_snr_fit` en
@@ -213,76 +212,6 @@ donne R pour chaque raie.
 objet `Visibility` avec les méthodes `t_vis_max()`, `n_nights(t_cube)`, `hours_per_year()`, `monthly()`, `season()`
 et `best_window_airmass(t_cube)`.
 
-## Études dans `niches/`
-
-### Pipeline des niches (`niches/compare_niches_v2.py`, importé comme `cv`)
-
-| Fonction | Rôle |
-|---|---|
-| `Scene(niche, ciel)` | Scène complète et composantes raie par raie (`.full`, `.comp`, `.sky`). |
-| `requirements(niche, variante)` | Raies à amener à SNR 5. |
-| `fts_cubes(spec, niche, variante, scène)` | Cubes à observer pour un instrument décrit dans `config/instruments.yaml`. **Attention :** pour THÉSÉE (`kind: continuous`), la scène est masquée à des fenêtres idéales autour des groupes de raies (environ 6 nm + 4 nm). |
-| `solve_time(f, t0)` | Résout T pour SNR = 5. `f(T)` doit renvoyer un tuple dont le premier élément est le SNR. |
-| `element_pixels(3.0, pix)` | Binning n et pixel effectif pour l'élément de 3″. |
-| `n_pointings(surface, champ)` | Nombre de champs. |
-
-Les versions successives du plan de recherche sont `c1/run_c1_v2.py` à `run_c1_v5.py`. Chacune écrit ses sorties
-dans `c1/vN/`, et le rapport d'écarts dans `ECARTS_C1.md`. La v5 est la référence actuelle : ciel « OMM
-référence » et `FramedEMCCD`.
-
-Conventions du plan, reprises par les scripts THÉSÉE : élément de 3″, SNR ≥ 5, pointage de 120 s et laser de 120 s
-par cube, THÉSÉE à 280 h/an, SITELLE au CFHT à 160 h/an. Le ciel « OMM référence » est construit par
-`run_c1_v5.sky_for("OMM référence", "red"/"blue")` : Paranal sombre, raies OH inchangées, continu ×1,41 dans le
-rouge et ×1,6 dans le bleu, extinction k = 0,15 / 0,22 à X = 1,3.
-
-### Cas réels THÉSÉE (`niches/c1/run_thesee_reel.py`)
-
-```bash
-python niches/c1/run_thesee_reel.py [--quick]
-```
-
-Ce script calcule 9 configurations sur toutes les niches : Nüvü alpha et gamma en continu EMCCD, en continu
-comptage, en continu CCD classique, et en step-scan CCD classique (frais par pas = max(10,49 s de lecture à
-100 kHz, 5 s de stabilisation)), plus SITELLE au CFHT. Il utilise le vrai filtre double
-`~/Astro/Instrumentation/THÉSÉE/filter_SN23.hdf5` (la variable `THESEE_FILTER` permet de le remplacer). La sortie
-`c1/reel/thesee_reel_detail.csv` donne, par cube : t_pointé, frais, nombre de pas, temps de trame, cadence, flux
-moyen (e⁻/s/px/caméra) et e⁻/px/trame. Fonctions réutilisables : `thesee_instrument(cam, mode, scan, bande)`,
-`thesee_cube(cam, mode, scan, niche)`, `sitelle_cube(niche)`, `observed_omm(niche)`, `omm_sky_full()`,
-`filter_curve(λ)`.
-
-### Comparatif de caméras (`niches/c1/run_cameras_thesee.py`)
-
-```bash
-python niches/c1/run_cameras_thesee.py --check     # 1 cas par mode (Nüvü, W4/W5) : test de l'API
-python niches/c1/run_cameras_thesee.py --legacy    # doit retrouver run_thesee_reel.py (13,47 / 22,10 / 8,95 h)
-python niches/c1/run_cameras_thesee.py --quick     # W4/W5, toutes les caméras (10 à 20 min)
-python niches/c1/run_cameras_thesee.py             # complet
-#   --cams nuvu_hnu1024,andor_ikonl936   --scen sep,dbl,nsep,nmulti   --cic-par 0.5
-```
-
-- **Catalogue** : `c1/cameras_thesee.yaml`. Une entrée par caméra : `kind` (emccd, ccd ou cmos), format, `px_um`,
-  `dark`, `cic`, `qe` (table), `em` (vitesse du registre, décalage vertical, `fps_cap`), `conv` (vitesses et bruit
-  de lecture), `cmos` (bruit de lecture, temps de lecture). Les fiches marquées `verif: true` sont à vérifier.
-- **Modèle de super-pixel** : `c1/camera_model.py`, sans dépendance à l'ETC, testé par `tests/test_binning.py`.
-  - `load_catalog()` charge le catalogue.
-  - `pixel_arcsec(cam)` donne le pixel natif (27,7″/mm, donc 0,36″ pour 13 µm).
-  - `field_arcmin(cam)` donne le champ, borné à 12′ (6,15′ pour la HNü 1024).
-  - `superpixel(cam, mode, n, vitesse, cic_par_frac)` donne le bruit de lecture, l'obscurité, le CIC et le temps
-    de lecture du binning n×n : charges sommées sur la puce pour un CCD ou un EMCCD, somme numérique (n·RN) pour un
-    CMOS. `cic_par_frac` est la part parallèle du CIC.
-  - `configurations(cam)` énumère toutes les combinaisons (balayage, super-pixel) permises.
-- **Scénarios de filtre** : `sep` (SN3 et SN2 séparés), `dbl` (SN2+SN3, un seul cube continu), `nsep` (filtres
-  étroits rouge et vert séparés), `nmulti` (un filtre étroit multibande). Les bandes étroites couvrent chaque
-  groupe de raies ± (v + 0,5 nm). Le scénario `best` prend le meilleur filtre pour chaque cible.
-- **Fonctions** :
-  - `cube_time(cam, sp, scan, niche, scen)` donne le temps d'un cube.
-  - `best_per_target(rows)` retient la meilleure configuration par caméra, scénario et cible. Pour les filtres à
-    un seul cube, c'est le même réglage pour le rouge et le vert, avec le plus long des deux temps ; sinon, la somme
-    des deux cubes.
-  - `report`, `figure` et `write_csv` produisent les sorties.
-- **Sorties** dans `c1/cameras/` : `cameras_detail.csv`, `comparatif_cameras_thesee.csv`, la figure, `REPORT.md`
-  et `erreurs.log`, qui liste les configurations refusées par l'ETC.
-
 ## Pièges connus
 
 - **Frais step-scan :** `observe(T)` ne retire pas `overhead_per_step`. Pour un temps d'horloge fixe, il faut passer
@@ -297,17 +226,9 @@ python niches/c1/run_cameras_thesee.py             # complet
 - **Comptage de photons :** il faut garder λ ≤ 0,1 e⁻/px/image (`pc_lambda_max`). Sinon, réduire le flux par pixel
   ou utiliser une ROI pour monter la cadence.
 
-## Figure 1 de la candidature (programme iFTS)
+## Études
 
-Depuis la racine du dépôt :
+Les études qui utilisent l'ETC sont hors du dépôt :
 
-    python -m figure_candidature.run_cases    # ETC -> rho_cases.csv (~15 s)
-    python -m figure_candidature.make_figure  # figure1.{svg,pdf,png}
-    python -m figure_candidature.make_table   # tableau_cas.{csv,tex}
-
-- `cases.py` : cas scientifiques (Q1–Q3 du 3 pages + Crabe), iFTS, scénarios de débit.
-- `instruments_reference.csv` : paramètres des instruments et leurs sources.
-- `legendes.tex` : `\legendeLongue` (dossiers) et `\legendeCourte` (3 pages).
-
-rho = SNR_iFTS / SNR_IFU à même télescope, même pose, même élément, même R.
-Région de la figure : (F·rho^a, r/rho^(1-a)), 0 ≤ a ≤ 1, de rho_min à rho_max.
+- plan de recherche (niches, concept C1, figure 1 de la candidature) : `~/Astro/Poste ULaval/code_etc/` (voir son README) ;
+- simulations de THÉSÉE (notebook `test_etc.ipynb`, documents SpIOMM et OMM) : `~/Astro/Instrumentation/THÉSÉE/simulations/` et `docs/`.

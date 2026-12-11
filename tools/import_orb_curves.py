@@ -1,7 +1,7 @@
 """
 Importe les courbes de transmission de SITELLE depuis ORB vers etc/data/sitelle/.
 
-    python scripts/import_orb_curves.py /chemin/vers/orb/orb/data
+    python tools/import_orb_curves.py /chemin/vers/orb/orb/data
 
 Nécessite h5py (env orb3). Les fichiers ORB ont un axe en cm-1 ('axis') et
 une colonne 'vector' ou 'data'. On écrit des CSV (lambda_nm, valeur), triés
