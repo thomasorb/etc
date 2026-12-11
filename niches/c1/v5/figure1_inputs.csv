@@ -1,9 +1,0 @@
-instrument,champ_arcmin,t_point_h,heures_par_an,site,variante_transmission,reference,mode_observation
-SITELLE,11,2.851,160,sombre,"ORB (Calar Alto 3,5 m)",oui,pas à pas
-SITELLE_CFHT,11,2.699,160,sombre,"ORB (CFHT 3,6 m)",oui,pas à pas
-C1_x1,37,10.84,800,sombre,nominale,oui,balayage continu
-C1_x1,37,8.148,800,sombre,optimisée,non,balayage continu
-C1_x1,37,15.96,600,OMM référence,nominale,premières années (OMM référence),balayage continu
-C1_x1,37,14.51,600,OMM zénith,nominale,premières années (OMM zénith),balayage continu
-THESEE,12,2.711,280,OMM référence,"globale 0,35",oui,balayage continu
-THESEE,12,2.469,280,OMM zénith,"globale 0,35",non,balayage continu
