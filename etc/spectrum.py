@@ -103,22 +103,11 @@ class Spectrum:
         return self.wavelength[-1]
 
     @property
-    def mean_wavelength(self):
-
-        return np.mean(
-            self.wavelength
-        )
-
-    @property
     def spectral_step(self):
         return np.median(
             np.diff(self.wavelength)
         )
         
-    @property
-    def spectral_sampling(self):
-        return self.wavelength / self.spectral_step
-
     @property
     def is_photon_flux(self):
         """
@@ -136,11 +125,6 @@ class Spectrum:
         return self.to_flambda()
     
     
-    @property
-    def nlambda(self):
-    
-        return self.to_nlambda()
-
     # ------------------------------------------------------------------
     # Copy
     # ------------------------------------------------------------------
@@ -713,65 +697,6 @@ class Spectrum:
     # Resolution degradation
     # ------------------------------------------------------------------
 
-    def degrade_to_fwhm(
-        self,
-        target_fwhm,
-    ):
-
-        if self.native_fwhm is None:
-
-            raise ValueError(
-                "native_fwhm is not defined"
-            )
-
-        target_fwhm = (
-            u.Quantity(
-                target_fwhm
-            )
-            .to(
-                self.native_fwhm.unit
-            )
-        )
-
-        native = (
-            self.native_fwhm
-            .to(
-                target_fwhm.unit
-            )
-        )
-
-        if np.isclose(
-            target_fwhm.value,
-            native.value,
-        ):
-
-            return self.copy()
-
-        if target_fwhm < native:
-
-            raise ValueError(
-                "cannot improve resolution"
-            )
-
-        kernel_fwhm = np.sqrt(
-            target_fwhm**2
-            -
-            native**2
-        )
-
-        out = (
-            self
-            .convolve_constant_fwhm(
-                kernel_fwhm
-            )
-        )
-
-        out.native_fwhm = (
-            target_fwhm
-        )
-
-        return out
-
     # ------------------------------------------------------------------
     # Arithmetic
     # ------------------------------------------------------------------
@@ -845,14 +770,6 @@ class Spectrum:
         return self.size
 
 
-    def convert_flux_unit(
-        self,
-        unit,
-    ):
-        return self._clone(
-            flux=self.flux.to(unit)
-        )
-    
     def plot(
         self,
         ax=None,
@@ -1022,22 +939,6 @@ class Spectrum:
     # Convenience
     # ------------------------------------------------------------------
     
-    def quicklook(
-        self,
-        **kwargs,
-    ):
-    
-        import matplotlib.pyplot as plt
-    
-        ax = self.plot(
-            **kwargs
-        )
-    
-        plt.show()
-    
-        return ax
-
-
   # ------------------------------------------------------------------
     # Convert to F_lambda
     # ------------------------------------------------------------------

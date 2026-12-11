@@ -380,41 +380,6 @@ class Interferogram:
     def subtract_mean(self):
         return self._clone(signal=self.signal - np.nanmean(self.signal))
 
-    def subtract_low_order_poly(self, order=3):
-        x = np.arange(self.size)
-        ok = ~np.isnan(self.signal.value)
-        coeffs = np.polyfit(x[ok], self.signal.value[ok], order)
-        return self._clone(signal=(self.signal.value - np.polyval(coeffs, x))
-                           * u.electron)
-
-    def apodize(self, window_type):
-        """window_type : None | 'learner95' | float | callable(x) -> window.
-
-        'learner95' et les float (gaussienne) sont délégués à orb.utils.fft
-        (non réécrits ici pour rester identiques à votre version testée).
-        """
-        if window_type is None or window_type == "1.0":
-            return self.copy()
-
-        x = np.arange(self.size, dtype=float) - self.zpd_index
-        x /= max(abs(x[0]), abs(x[-1]))
-
-        if callable(window_type):
-            window = window_type(x)
-        else:
-            if _orb_fft is None:
-                raise ImportError(
-                    "apodisation 'learner95' / gaussienne : orb.utils.fft "
-                    "requis (ou passez une fonction x -> fenêtre)"
-                )
-            if window_type == "learner95":
-                window = _orb_fft.learner95_window(x)
-            else:
-                window = _orb_fft.gaussian_window(window_type, x)
-
-        var = None if self.variance is None else self.variance * window**2
-        return self._clone(signal=self.signal * window, variance=var)
-
     def symmetric(self):
         """Partie symétrique autour du ZPD."""
         if self.zpd_index == 0:

@@ -149,7 +149,7 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 
 | Objet | Rôle |
 |---|---|
-| `Spectrum(wavelength, flux, native_fwhm=None, meta={})` | Spectre 1D. `+` entre spectres de même grille ; `crop`, `rebin_to_grid`, `sample`, `to_photons`, `to_wavenumber`, `convolve_constant_fwhm`, `degrade_to_fwhm`, `plot`. `_clone(flux=…)` pour une copie modifiée. |
+| `Spectrum(wavelength, flux, native_fwhm=None, meta={})` | Spectre 1D. `+` entre spectres de même grille ; `crop`, `rebin_to_grid`, `sample`, `to_photons`, `to_wavenumber`, `convolve_constant_fwhm`, `plot`. `_clone(flux=…)` pour une copie modifiée. |
 | `EmissionLineSpectrum.from_lines(λ, [(λ0, flux_intégré), …], sigma_velocity=20 km/s)` | Raies gaussiennes, flux en erg/s/cm²/arcsec². Gabarits prêts : `hii_region`, `planetary_nebula`, `supernova_remnant`, `agn_nlr`. |
 | `SkySpectrum.dark()`, `.grey()`, `.bright()` | ESO SkyCalc Paranal (masse d'air 1). `components["airglow_lines"]` sépare les raies OH du continu ; `to_energy_flux()`. |
 | `skies.sky(site, moon, crop)` | Ciel prêt à l'emploi. **Attention :** `site="omm"` = Paranal ×2,51 partout (−1 mag), raies OH comprises et sans extinction. Ce n'est pas le ciel « OMM référence » du plan de recherche (voir plus bas). |
@@ -192,7 +192,7 @@ Méthodes : `n_steps`, `sampling` (ordre, pas, n, ZPD), `fwhm_at(λ)`, `exposure
 donne R pour chaque raie.
 
 `Interferogram` (`etc.interferogram`) : `from_spectrum(...)`, `with_noise_model(det, t_pas, n_pixels)`,
-`add_noise(...)`, `get_spectrum(mertz=True)` (méthode d'ORB : −moyenne, rampe de Mertz, FFT), `apodize`, `plot`.
+`add_noise(...)`, `get_spectrum(mertz=True)` (méthode d'ORB : −moyenne, rampe de Mertz, FFT), `plot`.
 `fts_sampling(σmin, σmax, opd_max, …)` choisit l'ordre et le pas.
 
 `Spectrograph` (`etc.spectrograph`) : même `observe()` pour un IFU à résolution constante en Å.
