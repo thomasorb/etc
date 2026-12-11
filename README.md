@@ -6,10 +6,10 @@ spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paque
 
 ```
 etc/                    bibliothèque (point d'entrée : simulation.py, voir « Simulation »)
-  data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle)
-  data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, bibliothèque stellaire
+  data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle, lvm)
+  data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, courbes de THÉSÉE
 examples/               exemple_simulation.py (Simulation), courbes_throughput.py, exemple_bas_niveau.py (API des classes)
-tools/                  import des courbes ORB, construction de la bibliothèque stellaire
+tools/                  import des courbes ORB
 tests/                  pytest (test_verif_etc.py = vérification complète, test_simulation.py, test_cadence.py…)
 pyproject.toml          paquet installable (pip install -e .)
 ```
@@ -22,7 +22,7 @@ Installation en mode éditable, pour importer `etc` de n'importe où (études, n
 ```bash
 cd ~/Astro/Python/etc
 pip install -e . --no-deps         # dans orb3 (les dépendances y sont déjà)
-python -m pytest -q tests          # 4 échecs connus : test_interf ×2 (obsolète), test_filter, test_spectro (tolérance)
+python -m pytest -q tests          # aucun échec attendu (les écarts connus sont en xfail)
 python examples/exemple_simulation.py
 ```
 
@@ -53,6 +53,7 @@ sim.set(sky="omm_zenith", seed=1).run()                # modifie la même simula
 | `thesee` | OMM, SN2+SN3 (vrai filtre double), continu ×4, Nüvü en comptage, R(Hα)=3500, ciel « OMM référence » |
 | `thesee_stepscan` | même instrument en step-scan SN3 (ordre 8), CCD 100 kHz, 10,49 s par pas |
 | `sitelle` | CFHT, SN3 (courbes ORB), step-scan, 4,1 s par pas, CCD |
+| `lvm` | spectrographe IFU à fibres (LVM, Paranal, 16 cm) : 3 canaux R = 2700/4000/4600, fibres de 35,3″, poses de 900 s |
 
 Un fichier YAML perso peut hériter d'un préréglage avec `base: thesee` et ne donner que ce qui change.
 
@@ -60,6 +61,21 @@ Un fichier YAML perso peut hériter d'un préréglage avec `base: thesee` et ne 
 `**{"detector.gain": 1000}` (clé ambiguë), `instrument={"R": 5000}` (section entière). Raccourcis : `target="…"`
 (type de cible), `detector="pc|em|ccd"`, `sky="omm_reference|omm_zenith|maunakea_dark|paranal_dark"`,
 `filter="SN1|SN2|SN3|SN23"` ou `filter=[645, 685]` (créneau en nm). Une clé inconnue lève `KeyError`.
+
+**Mode spectrographe** (`instrument.kind: spectrograph`, préréglage `lvm`) : même interface (`run`, `snr`, `summary`,
+`plot`), mais un spectrographe à résolution constante en Å au lieu du FTS. Clés de `instrument` :
+`R_channels: [[λmin_nm, λmax_nm, R], …]` (un spectrographe par canal, R à λ du centre du canal ; recouvrements coupés
+au milieu) ou `R` (un seul canal, R à `R_ref_nm`, centre de bande par défaut) ; `fiber_arcsec` (fibre ronde, carré
+de même surface) ou la taille d'élément habituelle ; `sky_fibers` (n fibres de ciel : ajoute la variance du ciel
+soustrait / n). Côté `mode` : `min_exposure_s` (poses de cette durée, T arrondi au-dessus ; avertissement si
+T < min) ou `n_exposures`. `fit_orb()` n'existe qu'en FTS. Validation : à 2973 s sur NGC 891 (niches du plan),
+`Simulation("lvm")` donne SNR 4,95 sur [S II]6716+6731 là où l'ancien calcul de `compare_niches_v2` donnait 5
+(`tests/test_simulation_spectro.py`).
+
+```python
+Simulation("lvm", exposure_h=1, halpha=1e-17).run()
+Simulation("thesee", instrument={"kind": "spectrograph", "R": 5000})   # IFU dans la bande de THÉSÉE
+```
 
 **Throughput** : le throughput n'est plus un scalaire. C'est le produit des courbes de `instrument.curves`, du
 filtre et du scalaire `instrument.throughput` (1 par défaut). L'EM est appliquée une seule fois, à part. Chaque courbe
@@ -145,7 +161,7 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 
 ## API
 
-### Spectres : `etc.spectrum`, `etc.emission`, `etc.sky`, `etc.stellar`
+### Spectres : `etc.spectrum`, `etc.emission`, `etc.sky`
 
 | Objet | Rôle |
 |---|---|
@@ -153,9 +169,7 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 | `EmissionLineSpectrum.from_lines(λ, [(λ0, flux_intégré), …], sigma_velocity=20 km/s)` | Raies gaussiennes, flux en erg/s/cm²/arcsec². Gabarits prêts : `hii_region`, `planetary_nebula`, `supernova_remnant`, `agn_nlr`. |
 | `SkySpectrum.dark()`, `.grey()` | ESO SkyCalc Paranal (masse d'air 1). `components["airglow_lines"]` sépare les raies OH du continu ; `to_energy_flux()`. |
 | `sky.preset(nom, moon=None, crop=None)`, `sky.build(base, continuum_scale, lines_scale, crop)` | Ciel prêt à l'emploi (erg/s/cm²/Å/arcsec²). `sky.PRESETS` est la seule table de ciels, partagée avec `Simulation(sky=nom)` : `omm_reference`, `omm_zenith`, `maunakea_dark`, `paranal_dark` (continu rouge/bleu, raies OH inchangées) et `paranal`, `mauna_kea`, `calar_alto`, `omm` (décalage gris, hypothèses ; `meta["hypothese_ciel"]`). **Attention :** `"omm"` = Paranal ×2,51 partout (−1 mag), raies OH comprises. Ce n'est pas le ciel « OMM référence » du plan. |
-| `StellarSpectrum.old_population()`, `.young_population()`… | Continus stellaires (FSPS) ; `scale_to_surface_brightness`, `scale_to_abmag`… |
 | `common.crop_to_bandwidth(spec, (λmin, λmax))` | Coupe un spectre à une bande. |
-| `filter.Filter(center, width, edge, peak_transmission)` | Filtre trapézoïdal analytique ; `apply`, `crop`. |
 | `sitelle.transmission(filtre, λ)`, `apply_transmission(spec, t)`, `modulation_efficiency(λ)`, `atmosphere(λ, X)` | Courbes réelles de SITELLE importées d'ORB. `apply_transmission` sert aussi pour n'importe quelle courbe t(λ), par exemple le vrai filtre SN2+SN3 de THÉSÉE. Options `include_atmosphere`, `include_telescope`, `cameras` ; `plot=True` (+ `include_me=True`, `ax=`) trace chaque courbe et le total et renvoie un dict {nom: courbe, "total": t}, pratique dans Jupyter. |
 
 ### Télescope et détecteurs : `etc.telescope`, `etc.detector`
@@ -230,5 +244,6 @@ et `best_window_airmass(t_cube)`.
 
 Les études qui utilisent l'ETC sont hors du dépôt :
 
-- plan de recherche (niches, concept C1, figure 1 de la candidature) : `~/Astro/Poste ULaval/code_etc/` (voir son README) ;
+- plan de recherche (niches, concept C1, figure 1 de la candidature, anciennes comparaisons FTS vs spectrographe
+  `comparaisons/`) : `~/Astro/Poste ULaval/code_etc/` (voir son README) ;
 - simulations de THÉSÉE (notebook `test_etc.ipynb`, documents SpIOMM et OMM) : `~/Astro/Instrumentation/THÉSÉE/simulations/` et `docs/`.
