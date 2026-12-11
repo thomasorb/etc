@@ -1,0 +1,40 @@
+# LVM (Local Volume Mapper, SDSS-V) : spectrographe à fibres de 35,3″ sur télescopes de 16 cm, Las Campanas.
+# Repris du comparatif des niches (code_etc/niches/config/instruments.yaml) ; Drory et al. 2024 (AJ 168, 198).
+base: thesee
+telescope:
+  name: LVM 16 cm
+  area_m2: 0.02036             # surface collectrice (16 cm, obstruction comprise)
+  throughput: 1.0
+sky:                           # Paranal sombre (le plus proche de Las Campanas dans SkyCalc)
+  base: dark
+  continuum_scale: [1.0, 1.0]
+  lines_scale: 1.0
+  extinction: [0.0, 0.0]
+  airmass: 1.0
+instrument:
+  kind: spectrograph
+  name: LVM
+  filter: [360, 980]           # pas de filtre : créneau sur toute la couverture des trois bras
+  filter_file: null
+  band_nm: null
+  throughput: 0.25             # transmission globale (télescope, fibres, spectrographe, QE) : HYPOTHÈSE du comparatif
+  curves: null
+  me_curves: null
+  R: null
+  R_ref_nm: null
+  R_channels:                  # [λmin, λmax (nm), R = λ/FWHM au centre du bras] : Drory et al. 2024, sec. IV.4
+    - [360, 580, 2700]
+    - [575, 757, 4000]
+    - [752, 980, 4600]
+  fiber_arcsec: 35.3           # diamètre de fibre (élément = carré de même surface)
+  sky_fibers: 59               # bruit de soustraction du ciel : variance du ciel x (1 + 1/59)
+mode:
+  min_exposure_s: 900          # pose unitaire de 900 s (une lecture par pose)
+  n_exposures: null
+  overhead_per_cube_s: 120     # pointage + acquisition
+detector:
+  mode: ccd
+  read_noise: 10.4             # e- par bin spectral : 3 e- x √12 pixels de la trace, HYPOTHÈSE
+  dark: 0.002
+observation:
+  exposure_h: 0.25             # 900 s

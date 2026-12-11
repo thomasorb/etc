@@ -1,15 +1,24 @@
+"""
+Spectrographe dispersif (fente, IFU, fibres), un élément spatial, résolution constante en Å.
+
+Pour une simulation complète (ciel, cible, SNR, figures), passer par
+`Simulation(..., instrument={"kind": "spectrograph", ...})` ou le préréglage `lvm`.
+"""
 from astropy.constants import h, c
 import astropy.units as u
 import numpy as np
 
 from .spectrum import Spectrum
-from .instrument import Instrument
 from .detector import Detector
 from .common import LAMBDA_HALPHA, crop_to_bandwidth
 
 
-class Spectrograph(Instrument):
+class Spectrograph:
     """Spectrographe à fente / IFU, un pixel spatial.
+
+    throughput : transmission globale (scalaire) ; R_halpha : λ/FWHM à Hα (la FWHM en Å
+    est constante sur la bande : FWHM = 6562,8 Å / R_halpha) ; bandwidth : (λmin, λmax) ;
+    pixel_size : côté de l'élément (arcsec) avant binning logiciel n×n.
 
     Un bin spectral = un pixel du détecteur = une lecture. Le temps
     d'intégration `exposure_time` est le temps TOTAL (une seule pose).
@@ -21,9 +30,14 @@ class Spectrograph(Instrument):
     (Avant : seul le spectre attendu était retourné, sans aucun bruit.)
     """
 
-    def __init__(self, *args, detector=None, binning=1, **kwargs):
+    def __init__(self, throughput, R_halpha, bandwidth, pixel_size, name="Spectrograph",
+                 detector=None, binning=1):
+        self.throughput = float(throughput)
+        self.R_halpha = float(R_halpha)
+        self.bandwidth = bandwidth
+        self.pixel_size = u.Quantity(pixel_size).to(u.arcsec)
+        self.name = name
         self.binning = int(binning)  # binning logiciel n x n
-        super().__init__(*args, **kwargs)
         self.detector = Detector() if detector is None else detector
 
     @property

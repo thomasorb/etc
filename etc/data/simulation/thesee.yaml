@@ -22,6 +22,7 @@ target:
   z: 0.0
 
 instrument:
+  kind: fts                    # fts | spectrograph (voir lvm.yaml)
   name: THÉSÉE
   filter: SN23                 # nom (lu dans filter_file), [lo, hi] nm (créneau) ou [[lo, hi], …]
   filter_file: ~/Astro/Instrumentation/THÉSÉE/filter_SN23.hdf5

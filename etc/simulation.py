@@ -26,6 +26,7 @@ Une Quantity astropy est aussi acceptée et convertie.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import warnings
 from pathlib import Path
 
@@ -36,6 +37,7 @@ from .common import crop_to_bandwidth
 from .detector import Detector
 from .emission import EmissionLineSpectrum
 from .fts import ScanningInterferometer, r_halpha_for
+from .spectrograph import Spectrograph
 from . import sky as sky_presets
 from .snr import line_snr_fit
 from .spectrum import Spectrum
@@ -190,8 +192,9 @@ class Simulation:
     # ------------------------------------------------------------------
     def __repr__(self):
         c = self.config
+        how = "spectrographe" if (c["instrument"].get("kind") or "fts") == "spectrograph" else c["mode"]["scan"]
         return (f"Simulation({c['instrument'].get('name', 'FTS')}, filtre {c['instrument']['filter']}, "
-                f"{c['mode']['scan']}, détecteur {c['detector']['mode']}, cible {c['target']['type']}, "
+                f"{how}, détecteur {c['detector']['mode']}, cible {c['target']['type']}, "
                 f"{c['observation']['exposure_h']} h)")
 
     def set(self, **overrides):
@@ -216,7 +219,15 @@ class Simulation:
         self.me_curves = self._curves(self._filter_lam, "me_curves")
         self._me_t = (np.prod(list(self.me_curves.values()), axis=0) if self.me_curves
                       else np.ones_like(self._filter_lam))
-        self.instrument = self._instrument()
+        self.kind = str(c["instrument"].get("kind") or "fts")
+        if self.kind == "spectrograph":
+            self.channels = self._spectrograph_channels()
+            self.instrument = self.channels[0]["ins"]
+        elif self.kind == "fts":
+            self.channels = None
+            self.instrument = self._instrument()
+        else:
+            raise ValueError("instrument.kind : 'fts' (défaut) ou 'spectrograph'")
 
     def _curves(self, lam, key="curves"):
         """Courbes de instrument.<key> (curves : transmission hors filtre ; me_curves : facteurs de l'EM), sur lam (Å).
@@ -336,6 +347,45 @@ class Simulation:
                         photon_counting=(mode == "pc"),
                         pc_efficiency=float(d.get("pc_efficiency", 0.91)))
 
+    def _spectrograph_channels(self):
+        """Bras du spectrographe dans la bande : [{lo, hi (Å), R, ins (Spectrograph)}].
+
+        instrument.R_channels [[λmin, λmax, R], …] (nm) pour un spectrographe à plusieurs bras ;
+        sinon un seul bras sur la bande, de résolution R à R_ref_nm (défaut : centre de la bande).
+        La FWHM est constante en Å dans chaque bras (R donné au centre du bras). Les bras qui se
+        recouvrent sont coupés au milieu du recouvrement."""
+        ins = self.config["instrument"]
+        lo, hi = self.band
+        if ins.get("R_channels"):
+            chans = sorted([float(a) * 10, float(b) * 10, float(r)] for a, b, r in ins["R_channels"])
+            ref = None
+        else:
+            chans = [[lo, hi, float(ins["R"])]]
+            ref = ins.get("R_ref_nm")
+        for a, b in zip(chans[:-1], chans[1:]):
+            if a[1] > b[0]:
+                a[1] = b[0] = 0.5 * (a[1] + b[0])
+        if ins.get("fiber_arcsec"):
+            side, nb = np.sqrt(np.pi) / 2 * float(ins["fiber_arcsec"]), 1   # carré de même surface
+        else:
+            elem = float(ins.get("element_arcsec", 3.0))
+            nb = max(1, int(round(elem / float(ins.get("pixel_arcsec", elem)))))
+            side = elem / nb
+        out = []
+        for a, b, R in chans:
+            a, b = max(a, lo), min(b, hi)
+            if b <= a:
+                continue
+            lam_ref = float(ref) * 10 if ref is not None else 0.5 * (a + b)
+            sp = Spectrograph(throughput=float(ins.get("throughput", 1.0)),
+                              R_halpha=R * 6562.8 / lam_ref, bandwidth=(a * u.AA, b * u.AA),
+                              pixel_size=side * u.arcsec, binning=nb, detector=self._detector(),
+                              name=ins.get("name", "Spectrographe"))
+            out.append(dict(lo=a, hi=b, R=R, ins=sp))
+        if not out:
+            raise ValueError("aucun bras du spectrographe dans la bande du filtre")
+        return out
+
     def _instrument(self):
         c = self.config
         ins, mode, det = c["instrument"], c["mode"], c["detector"]
@@ -442,6 +492,8 @@ class Simulation:
         ins, tel = self.instrument, self.telescope
         T = float(c["observation"]["exposure_h"]) * u.h
         seed = c["observation"].get("seed") if seed is None else seed
+        if self.kind == "spectrograph":
+            return self._run_spectrograph(T, seed)
         scene, comps, lines, sky = self._scene()
         with warnings.catch_warnings(record=True) as wlist:
             warnings.simplefilter("always")
@@ -489,6 +541,78 @@ class Simulation:
             / ins.cameras / ins.binning**2 / ins.detector.detection_efficiency)
         return spec_noisy
 
+    def _line_in_filter(self, lam):
+        tmax = float(np.max(self._filter_t))
+        return (self.band[0] <= lam <= self.band[1]
+                and float(np.interp(lam, self._filter_lam, self._filter_t)) > 0.05 * tmax)
+
+    def _run_spectrograph(self, T, seed):
+        """run() du spectrographe : chaque bras est observé à part, puis les spectres sont mis bout à bout.
+
+        Poses : mode.min_exposure_s (durée d'une pose, donc une lecture par pose) ou mode.n_exposures ;
+        sinon une seule lecture. instrument.sky_fibers : bruit de soustraction du ciel, variance du
+        ciel / sky_fibers ajoutée. Les frais (mode.overhead_per_cube_s) s'ajoutent à la pose."""
+        c = self.config
+        mode, ins, tel = c["mode"], c["instrument"], self.telescope
+        T_s = T.to_value(u.s)
+        msgs = []
+        min_exp, n_exp = mode.get("min_exposure_s"), mode.get("n_exposures")
+        if min_exp:
+            frame = float(min_exp)
+            if T_s < frame:
+                msgs.append(f"pose {T_s:.0f} s < pose minimale {frame:.0f} s (mode.min_exposure_s)")
+        elif n_exp:
+            frame = T_s / int(n_exp)
+        else:
+            frame = None
+        det = self._detector()
+        if frame is not None and det.emccd_gain is None:
+            det = dataclasses.replace(det, frame_time=frame * u.s)
+        n_sky = ins.get("sky_fibers")
+        rng = np.random.default_rng(seed)
+        scene, comps, lines, sky = self._scene()
+        waves, model, noisy, noise, snr, tpls = [], [], [], [], {}, {}
+        for ch in self.channels:
+            sp = ch["ins"]
+            sp.detector = det
+            band = (ch["lo"] * u.AA, ch["hi"] * u.AA)
+            obs = sp.observe(crop_to_bandwidth(scene, band), tel, T)
+            var = obs.meta["noise"].value ** 2
+            if n_sky:
+                var = var + sp.observe(crop_to_bandwidth(sky, band), tel, T).flux.value / float(n_sky)
+            sig = np.sqrt(var)
+            obs.meta["noise"] = sig * u.electron
+            noisy_flux = obs.flux.value + rng.normal(0.0, sig)
+            for n, l, f in lines:
+                if ch["lo"] <= l <= ch["hi"] and self._line_in_filter(l):
+                    tpl = sp.observe(crop_to_bandwidth(comps[n], band), tel, T)
+                    tpls[n] = tpl
+                    try:
+                        snr[n] = float(line_snr_fit(obs, [tpl], [sp.fwhm_at(l * u.AA)]))
+                    except np.linalg.LinAlgError:
+                        snr[n] = float("nan")
+            waves.append(obs.wavelength.to_value(u.AA))
+            model.append(obs.flux.value)
+            noisy.append(noisy_flux)
+            noise.append(sig)
+        meta = dict(noise=np.concatenate(noise) * u.electron, filter_band_AA=self.band,
+                    channels=[(ch["lo"], ch["hi"], ch["R"]) for ch in self.channels])
+        lam = np.concatenate(waves) * u.AA
+        spec_model = Spectrum(wavelength=lam, flux=np.concatenate(model) * u.electron, meta=dict(meta))
+        spec_noisy = Spectrum(wavelength=lam, flux=np.concatenate(noisy) * u.electron, meta=dict(meta))
+        for m in msgs:
+            warnings.warn(m, stacklevel=3)
+        ovh = float(mode.get("overhead_per_cube_s", 0.0)) / 3600
+        n_reads = 1 if frame is None else int(np.ceil(T_s / frame))
+        self.results = dict(
+            spectrum=spec_noisy, spectrum_model=spec_model, interferogram=None, interferogram_noisy=None,
+            scene=scene, sky=sky, lines=lines, snr=snr, frames=dict(n_exposures=n_reads), warnings=msgs,
+            templates=tpls,
+            timing=dict(exposure_h=T.to_value(u.h), overheads_h=ovh, clock_h=T.to_value(u.h) + ovh,
+                        n_exposures=n_reads, exposure_s=T_s / n_reads),
+            flux_e_s_pix=float(np.sum(spec_model.flux.value)) / T_s / max(1, self.instrument.binning**2))
+        return spec_noisy
+
     def _orb_params(self, interf, t_step):
         ins = self.config["instrument"]
         return dict(step=float(interf.opd_step.to_value(u.nm)), order=int(interf.order),
@@ -515,6 +639,14 @@ class Simulation:
         """Résumé texte (configuration, échantillonnage, cadence, flux, SNR)."""
         r = self._need()
         tm, fr = r["timing"], r["frames"]
+        if self.kind == "spectrograph":
+            lines = [repr(self),
+                     "bras : " + ", ".join(f"{a / 10:.0f}–{b / 10:.0f} nm (R {R:.0f})"
+                                           for a, b, R in r["spectrum"].meta["channels"]),
+                     f"pose {tm['exposure_h']:.2f} h en {tm['n_exposures']} pose(s) + frais "
+                     f"{tm['overheads_h']:.2f} h = {tm['clock_h']:.2f} h",
+                     "SNR : " + ", ".join(f"{k} {v:.1f}" for k, v in r["snr"].items())]
+            return "\n".join(lines + [f"attention : {m}" for m in r["warnings"]])
         lines = [repr(self),
                  f"bande {self.band[0] / 10:.1f}–{self.band[1] / 10:.1f} nm, ordre {tm['order']}, "
                  f"pas OPD {tm['opd_step_nm']:.1f} nm, {tm['n_steps']} échantillons de {tm['t_sample_s']:.3g} s",
@@ -533,6 +665,13 @@ class Simulation:
         """Parties contiguës de la bande où le filtre dépasse 5 % de son maximum (nm)."""
         lam, t = self._filter_lam, self._filter_t
         ok = (t > 0.05 * t.max()) & (lam >= self.band[0]) & (lam <= self.band[1])
+        if self.kind == "spectrograph":     # un panneau par bras
+            out = []
+            for ch in self.channels:
+                m = ok & (lam >= ch["lo"]) & (lam <= ch["hi"])
+                if m.any():
+                    out.append((lam[m][0] / 10 - 1, lam[m][-1] / 10 + 1))
+            return out or [(self.band[0] / 10, self.band[1] / 10)]
         idx = np.flatnonzero(ok)
         if idx.size == 0:
             return [(self.band[0] / 10, self.band[1] / 10)]
@@ -541,30 +680,11 @@ class Simulation:
         ends = np.r_[idx[cuts], idx[-1]]
         return [(lam[a] / 10 - 1, lam[b] / 10 + 1) for a, b in zip(starts, ends)]
 
-    def plot(self, zoom=None, figsize=(11, 7.5)):
-        """Interférogramme (avec et sans bruit) et spectre (avec et sans bruit).
-
-        Le spectre est tracé sur chaque partie du filtre (deux panneaux pour SN2+SN3).
-        zoom : (λmin, λmax) en nm pour un seul panneau de spectre."""
-        import matplotlib.pyplot as plt
-        r = self._need()
-        segs = [tuple(zoom)] if zoom else self._segments()
-        fig = plt.figure(figsize=figsize)
-        gs = fig.add_gridspec(2, len(segs))
-        ax0 = fig.add_subplot(gs[0, :])
-        ig, ign = r["interferogram"], r["interferogram_noisy"]
-        opd = ig.opd.to_value(u.um)
-        ax0.plot(opd, ign.signal.value, color="0.65", lw=0.5, label="avec bruit")
-        ax0.plot(opd, ig.signal.value, color="k", lw=0.7, label="sans bruit")
-        ax0.set_xlabel("OPD (µm)")
-        ax0.set_ylabel("e⁻ par échantillon")
-        ax0.set_title(f"Interférogramme ({r['timing']['n_steps']} échantillons, ordre {ig.order})")
-        ax0.legend(fontsize=8)
-        ax0.grid(alpha=0.3)
+    def _plot_spectra(self, fig, gs, row, segs, r):
         s, sm = r["spectrum"], r["spectrum_model"]
         lam, lam_m = s.wavelength.to_value(u.nm), sm.wavelength.to_value(u.nm)
         for k, (a, b) in enumerate(segs):
-            ax = fig.add_subplot(gs[1, k])
+            ax = fig.add_subplot(gs[row, k])
             m = (lam >= a) & (lam <= b)
             mm = (lam_m >= a) & (lam_m <= b)
             ax.plot(lam[m], s.flux.value[m], color="C0", lw=0.6, label="avec bruit")
@@ -582,6 +702,35 @@ class Simulation:
                 ax.set_ylabel("e⁻ par bin")
                 ax.legend(fontsize=8, loc="upper left")
             ax.grid(alpha=0.3)
+
+    def plot(self, zoom=None, figsize=(11, 7.5)):
+        """Interférogramme (avec et sans bruit) et spectre (avec et sans bruit).
+
+        Le spectre est tracé sur chaque partie du filtre (deux panneaux pour SN2+SN3).
+        zoom : (λmin, λmax) en nm pour un seul panneau de spectre."""
+        import matplotlib.pyplot as plt
+        r = self._need()
+        segs = [tuple(zoom)] if zoom else self._segments()
+        if self.kind == "spectrograph":
+            fig = plt.figure(figsize=(figsize[0], figsize[1] * 0.55))
+            gs = fig.add_gridspec(1, len(segs))
+            self._plot_spectra(fig, gs, 0, segs, r)
+            fig.suptitle(repr(self) + " — spectre : raie (SNR attendu)", fontsize=9)
+            fig.tight_layout()
+            return fig
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(2, len(segs))
+        ax0 = fig.add_subplot(gs[0, :])
+        ig, ign = r["interferogram"], r["interferogram_noisy"]
+        opd = ig.opd.to_value(u.um)
+        ax0.plot(opd, ign.signal.value, color="0.65", lw=0.5, label="avec bruit")
+        ax0.plot(opd, ig.signal.value, color="k", lw=0.7, label="sans bruit")
+        ax0.set_xlabel("OPD (µm)")
+        ax0.set_ylabel("e⁻ par échantillon")
+        ax0.set_title(f"Interférogramme ({r['timing']['n_steps']} échantillons, ordre {ig.order})")
+        ax0.legend(fontsize=8)
+        ax0.grid(alpha=0.3)
+        self._plot_spectra(fig, gs, 1, segs, r)
         fig.suptitle(repr(self) + " — spectre : raie (SNR attendu)", fontsize=9)
         fig.tight_layout()
         return fig
@@ -597,6 +746,11 @@ class Simulation:
         élargissement communs. kwargs : ceux d'ORB (pos_def, pos_cov, sigma_def, sigma_cov…).
         Les erreurs d'ORB suivent sa propre convention (bruit de la partie complexe, mise à
         l'échelle par le chi² réduit) : le SNR attendu est `self.snr` (borne de Fisher)."""
+        if self.kind != "fts":
+            raise NotImplementedError(
+                "fit_orb() ne vaut que pour un FTS (ORB ajuste des raies sinc/sincgauss d'interférogramme). "
+                "Pour un spectrographe : self.snr (borne de Fisher) ; spectrum.convert_to_orb() donne un "
+                "orb.core.Cm1Vector1d si besoin.")
         r = self._need()
         spec = r["spectrum"] if noisy else r["spectrum_model"]
         if lines is None:
