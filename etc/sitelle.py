@@ -61,22 +61,61 @@ def atmosphere(wavelength, airmass=1.0):
 
 
 def transmission(filter_name, wavelength, airmass=1.0, cameras=2,
-                 include_atmosphere=True, include_telescope=True):
+                 include_atmosphere=True, include_telescope=True,
+                 plot=False, include_me=False, ax=None):
     """Transmission non modulée t(λ) (sans ME), deux caméras par défaut.
 
     cameras=1 : une seule caméra (moitié du flux, comme ORB camera_index != 0).
+    include_atmosphere, include_telescope : inclure l'atmosphère (Mauna Kea,
+        masse d'air `airmass`) et les deux miroirs du CFHT (R²).
+    plot=True : trace chaque courbe utilisée et la courbe finale (seulement
+        les termes retenus par include_atmosphere / include_telescope), et
+        renvoie un dict {nom: tableau} avec la clé "total" (= t). Avec
+        include_me=True, ajoute l'EM et le produit t × EM (tracé en
+        pointillé). ax : axe matplotlib existant (sinon une nouvelle figure).
     """
     if filter_name not in FILTERS:
         raise ValueError(f"filtre inconnu {filter_name}")
-    t = curve(f"optics_{filter_name}", wavelength) * curve(f"filter_{filter_name}", wavelength)
-    t = t * 0.5 * (curve("QE_cam1", wavelength) + curve("QE_cam2", wavelength))
+    terms = {
+        f"optique ({filter_name})": curve(f"optics_{filter_name}", wavelength),
+        f"filtre {filter_name}": curve(f"filter_{filter_name}", wavelength),
+        "QE (moyenne des 2 caméras)": 0.5 * (curve("QE_cam1", wavelength) + curve("QE_cam2", wavelength)),
+    }
     if include_telescope:
-        t = t * curve("mirror_CFHT", wavelength) ** 2
+        terms["télescope CFHT (R²)"] = curve("mirror_CFHT", wavelength) ** 2
     if include_atmosphere:
-        t = t * atmosphere(wavelength, airmass)
+        terms[f"atmosphère (X = {airmass:g})"] = atmosphere(wavelength, airmass)
+    t = np.prod(np.array(list(terms.values())), axis=0)
     if cameras == 1:
+        terms["une caméra (× 0,5)"] = np.full(np.shape(t), 0.5)
         t = t / 2
-    return t
+    if not plot:
+        return t
+
+    out = dict(terms)
+    out["total"] = t
+    if include_me:
+        out["EM (modulation)"] = modulation_efficiency(wavelength)
+        out["total × EM"] = t * out["EM (modulation)"]
+    import matplotlib.pyplot as plt
+    if ax is None:
+        _, ax = plt.subplots(figsize=(8, 4.5))
+    lam = u.Quantity(wavelength).to_value(u.nm)
+    for name, y in out.items():
+        if name == "total":
+            ax.plot(lam, y, color="k", lw=2.2, label=f"total (max {np.max(y):.3f})")
+        elif name == "total × EM":
+            ax.plot(lam, y, color="k", lw=2.0, ls="--", label=f"total × EM (max {np.max(y):.3f})")
+        else:
+            ax.plot(lam, y, lw=1.2, label=name)
+    ax.set_xlabel("λ (nm)")
+    ax.set_ylabel("transmission")
+    ax.set_ylim(0, 1.05)
+    ax.set_title(f"SITELLE {filter_name} : courbes de transmission"
+                 + ("" if cameras == 2 else " (une caméra)"))
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8, loc="lower center", ncol=2)
+    return out
 
 
 def apply_transmission(spectrum, t):
