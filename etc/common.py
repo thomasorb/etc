@@ -1,6 +1,6 @@
 import astropy.units as u
 
-LAMBDA_HALPHA = 6562.8 * u.AA
+from .constants import LAMBDA_HALPHA  # noqa: F401  (réexporté)
 
 
 def crop_to_bandwidth(scene, bandwidth):

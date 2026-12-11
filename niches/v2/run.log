@@ -1,0 +1,490 @@
+ref     cygnus  3″    sitelle_ccd    F²=1 T=      4250 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     cygnus  3″    sitelle_emccd  F²=2 T=      3484 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     cygnus  3″    sitelle_emccd  F²=1 T=      2041 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     cygnus  3″    thesee12       F²=2 T=     13280 s ovh=   270 s [Hβ] 
+ref     cygnus  3″    thesee12       F²=1 T=      7756 s ovh=   270 s [Hβ] 
+ref     cygnus  3″    compact        F²=2 T=    174130 s ovh=   270 s [Hβ] 
+ref     cygnus  3″    compact        F²=1 T=    102006 s ovh=   270 s [Hβ] 
+ref     cygnus  3″    dragonfly      T=      2124 s
+ref     cygnus  35.3″ sitelle_ccd    F²=1 T=       302 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     cygnus  35.3″ sitelle_emccd  F²=2 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (37 s)
+ref     cygnus  35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+ref     cygnus  35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+ref     cygnus  35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+ref     cygnus  35.3″ compact        F²=2 T=      1320 s ovh=   270 s [Hβ] 
+ref     cygnus  35.3″ compact        F²=1 T=       729 s ovh=   270 s [Hβ] 
+ref     cygnus  35.3″ lvm            T=       900 s
+ref     cygnus  35.3″ dragonfly      T=       141 s
+ref     w4w5    3″    sitelle_ccd    F²=1 T=      4939 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     w4w5    3″    sitelle_emccd  F²=2 T=      5186 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     w4w5    3″    sitelle_emccd  F²=1 T=      3037 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     w4w5    3″    thesee12       F²=2 T=     15453 s ovh=   270 s [[SII]6716+6731] 
+ref     w4w5    3″    thesee12       F²=1 T=      9027 s ovh=   270 s [[SII]6716+6731] 
+ref     w4w5    3″    compact        F²=2 T=    131524 s ovh=   270 s [[SII]6716+6731] 
+ref     w4w5    3″    compact        F²=1 T=     77074 s ovh=   270 s [[SII]6716+6731] 
+ref     w4w5    3″    dragonfly      T=      1474 s
+ref     w4w5    35.3″ sitelle_ccd    F²=1 T=       321 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+ref     w4w5    35.3″ sitelle_emccd  F²=2 T=        52 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s)
+ref     w4w5    35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+ref     w4w5    35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (428 s)
+ref     w4w5    35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (428 s)
+ref     w4w5    35.3″ compact        F²=2 T=      1008 s ovh=   270 s [[SII]6716+6731] 
+ref     w4w5    35.3″ compact        F²=1 T=       550 s ovh=   270 s [[SII]6716+6731] 
+ref     w4w5    35.3″ lvm            T=       900 s
+ref     w4w5    35.3″ dragonfly      T=       101 s
+ref     n6888   3″    sitelle_ccd    F²=1 T=      1785 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+ref     n6888   3″    sitelle_emccd  F²=2 T=       915 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+ref     n6888   3″    sitelle_emccd  F²=1 T=       534 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+ref     n6888   3″    thesee12       F²=2 T=      5003 s ovh=   270 s [Hβ] 
+ref     n6888   3″    thesee12       F²=1 T=      2882 s ovh=   270 s [Hβ] 
+ref     n6888   3″    compact        F²=2 T=     65129 s ovh=   270 s [Hβ] 
+ref     n6888   3″    compact        F²=1 T=     38119 s ovh=   270 s [Hβ] 
+ref     n6888   3″    dragonfly      T=      1043 s
+ref     n6888   35.3″ sitelle_ccd    F²=1 T=       139 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+ref     n6888   35.3″ sitelle_emccd  F²=2 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+ref     n6888   35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+ref     n6888   35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+ref     n6888   35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+ref     n6888   35.3″ compact        F²=2 T=       538 s ovh=   270 s [Hβ] 
+ref     n6888   35.3″ compact        F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+ref     n6888   35.3″ lvm            T=       900 s
+ref     n6888   35.3″ dragonfly      T=        77 s
+ref     m33     3″    sitelle_ccd    F²=1 T=     21540 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+ref     m33     3″    sitelle_emccd  F²=2 T=     33241 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+ref     m33     3″    sitelle_emccd  F²=1 T=     19472 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+ref     m33     3″    thesee12       F²=2 T=     69226 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     3″    thesee12       F²=1 T=     40497 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     3″    compact        F²=2 T=    590416 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     3″    compact        F²=1 T=    345949 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     3″    dragonfly      T=     20419 s
+ref     m33     35.3″ sitelle_ccd    F²=1 T=      1067 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+ref     m33     35.3″ sitelle_emccd  F²=2 T=       252 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (11 s)
+ref     m33     35.3″ sitelle_emccd  F²=1 T=       148 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (11 s)
+ref     m33     35.3″ thesee12       F²=2 T=       586 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     35.3″ thesee12       F²=1 T=       558 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (558 s)
+ref     m33     35.3″ compact        F²=2 T=      4367 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     35.3″ compact        F²=1 T=      2470 s ovh=   270 s [[SII]6716+6731] 
+ref     m33     35.3″ lvm            T=       900 s
+ref     m33     35.3″ dragonfly      T=       915 s
+ref     n891    3″    sitelle_ccd    F²=1 T=     77989 s ovh=  2382 s [SN3:[SII]6716+6731] 
+ref     n891    3″    sitelle_emccd  F²=2 T=    161561 s ovh=  1158 s [SN3:[SII]6716+6731] 
+ref     n891    3″    sitelle_emccd  F²=1 T=     94636 s ovh=  1158 s [SN3:[SII]6716+6731] 
+ref     n891    3″    thesee12       F²=2 T=    226112 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    3″    thesee12       F²=1 T=    132535 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    3″    compact        F²=2 T=   1932757 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    3″    compact        F²=1 T=   1133234 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    3″    dragonfly      T=     64349 s
+ref     n891    35.3″ sitelle_ccd    F²=1 T=      1905 s ovh=  2382 s [SN3:[SII]6716+6731] 
+ref     n891    35.3″ sitelle_emccd  F²=2 T=      1167 s ovh=  1158 s [SN3:[SII]6716+6731] 
+ref     n891    35.3″ sitelle_emccd  F²=1 T=       684 s ovh=  1158 s [SN3:[SII]6716+6731] 
+ref     n891    35.3″ thesee12       F²=2 T=      1738 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    35.3″ thesee12       F²=1 T=       946 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    35.3″ compact        F²=2 T=     14053 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    35.3″ compact        F²=1 T=      8164 s ovh=   270 s [[SII]6716+6731] 
+ref     n891    35.3″ lvm            T=      2973 s
+ref     n891    35.3″ dragonfly      T=      1317 s
+ref     virgo   3″    sitelle_ccd    F²=1 T=    364199 s ovh=  2382 s [SN3:[NII]6583] 
+ref     virgo   3″    sitelle_emccd  F²=2 T=    787438 s ovh=  1158 s [SN3:[NII]6583] 
+ref     virgo   3″    sitelle_emccd  F²=1 T=    461264 s ovh=  1158 s [SN3:[NII]6583] 
+ref     virgo   3″    thesee12       F²=2 T=    675903 s ovh=   270 s [[NII]6583] 
+ref     virgo   3″    thesee12       F²=1 T=    396400 s ovh=   270 s [[NII]6583] 
+ref     virgo   3″    compact        F²=2 T=   5788264 s ovh=   270 s [[NII]6583] 
+ref     virgo   3″    compact        F²=1 T=   3394617 s ovh=   270 s [[NII]6583] 
+ref     virgo   3″    dragonfly      T=    334082 s
+ref     virgo   35.3″ sitelle_ccd    F²=1 T=      5114 s ovh=  2382 s [SN3:[NII]6583] 
+ref     virgo   35.3″ sitelle_emccd  F²=2 T=      5688 s ovh=  1158 s [SN3:[NII]6583] 
+ref     virgo   35.3″ sitelle_emccd  F²=1 T=      3330 s ovh=  1158 s [SN3:[NII]6583] 
+ref     virgo   35.3″ thesee12       F²=2 T=      5045 s ovh=   270 s [[NII]6583] 
+ref     virgo   35.3″ thesee12       F²=1 T=      2834 s ovh=   270 s [[NII]6583] 
+ref     virgo   35.3″ compact        F²=2 T=     41878 s ovh=   270 s [[NII]6583] 
+ref     virgo   35.3″ compact        F²=1 T=     24423 s ovh=   270 s [[NII]6583] 
+ref     virgo   35.3″ lvm            T=     12495 s
+ref     virgo   35.3″ dragonfly      T=      3155 s
+sii_sep cygnus  3″    sitelle_ccd    F²=1 T=      6337 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep cygnus  3″    sitelle_emccd  F²=2 T=      6619 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep cygnus  3″    sitelle_emccd  F²=1 T=      3878 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep cygnus  3″    thesee12       F²=2 T=     15690 s ovh=   270 s [[SII]6731] 
+sii_sep cygnus  3″    thesee12       F²=1 T=      9144 s ovh=   270 s [[SII]6731] 
+sii_sep cygnus  3″    compact        F²=2 T=    174130 s ovh=   270 s [Hβ] 
+sii_sep cygnus  3″    compact        F²=1 T=    102006 s ovh=   270 s [Hβ] 
+sii_sep cygnus  35.3″ sitelle_ccd    F²=1 T=       415 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep cygnus  35.3″ sitelle_emccd  F²=2 T=        52 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep cygnus  35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+sii_sep cygnus  35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [[SII]6731] pose portée au minimum de cadence (428 s)
+sii_sep cygnus  35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [[SII]6731] pose portée au minimum de cadence (428 s)
+sii_sep cygnus  35.3″ compact        F²=2 T=      1320 s ovh=   270 s [Hβ] 
+sii_sep cygnus  35.3″ compact        F²=1 T=       729 s ovh=   270 s [Hβ] 
+sii_sep cygnus  35.3″ lvm            T=       900 s
+sii_sep w4w5    3″    sitelle_ccd    F²=1 T=      9546 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep w4w5    3″    sitelle_emccd  F²=2 T=     13847 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep w4w5    3″    sitelle_emccd  F²=1 T=      8111 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep w4w5    3″    thesee12       F²=2 T=     43363 s ovh=   270 s [[SII]6731] 
+sii_sep w4w5    3″    thesee12       F²=1 T=     25381 s ovh=   270 s [[SII]6731] 
+sii_sep w4w5    3″    compact        F²=2 T=    369685 s ovh=   270 s [[SII]6731] 
+sii_sep w4w5    3″    compact        F²=1 T=    216768 s ovh=   270 s [[SII]6731] 
+sii_sep w4w5    35.3″ sitelle_ccd    F²=1 T=       508 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6731] 
+sii_sep w4w5    35.3″ sitelle_emccd  F²=2 T=       114 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] pose portée au minimum de cadence (14 s)
+sii_sep w4w5    35.3″ sitelle_emccd  F²=1 T=        71 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6731] pose portée au minimum de cadence (14 s)
+sii_sep w4w5    35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [[SII]6731] pose portée au minimum de cadence (428 s)
+sii_sep w4w5    35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [[SII]6731] pose portée au minimum de cadence (428 s)
+sii_sep w4w5    35.3″ compact        F²=2 T=      2728 s ovh=   270 s [[SII]6731] 
+sii_sep w4w5    35.3″ compact        F²=1 T=      1551 s ovh=   270 s [[SII]6731] 
+sii_sep w4w5    35.3″ lvm            T=       900 s
+sii_sep n6888   3″    sitelle_ccd    F²=1 T=      1785 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+sii_sep n6888   3″    sitelle_emccd  F²=2 T=       915 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+sii_sep n6888   3″    sitelle_emccd  F²=1 T=       534 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+sii_sep n6888   3″    thesee12       F²=2 T=      5003 s ovh=   270 s [Hβ] 
+sii_sep n6888   3″    thesee12       F²=1 T=      2882 s ovh=   270 s [Hβ] 
+sii_sep n6888   3″    compact        F²=2 T=     65129 s ovh=   270 s [Hβ] 
+sii_sep n6888   3″    compact        F²=1 T=     38119 s ovh=   270 s [Hβ] 
+sii_sep n6888   3″    dragonfly      T=      1043 s
+sii_sep n6888   35.3″ sitelle_ccd    F²=1 T=       139 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+sii_sep n6888   35.3″ sitelle_emccd  F²=2 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+sii_sep n6888   35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+sii_sep n6888   35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+sii_sep n6888   35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+sii_sep n6888   35.3″ compact        F²=2 T=       538 s ovh=   270 s [Hβ] 
+sii_sep n6888   35.3″ compact        F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+sii_sep n6888   35.3″ lvm            T=       900 s
+sii_sep n6888   35.3″ dragonfly      T=        77 s
+sii_sep m33     3″    sitelle_ccd    F²=1 T=     43517 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6731] 
+sii_sep m33     3″    sitelle_emccd  F²=2 T=     80217 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6731] 
+sii_sep m33     3″    sitelle_emccd  F²=1 T=     46991 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6731] 
+sii_sep m33     3″    thesee12       F²=2 T=    194642 s ovh=   270 s [[SII]6731] 
+sii_sep m33     3″    thesee12       F²=1 T=    114018 s ovh=   270 s [[SII]6731] 
+sii_sep m33     3″    compact        F²=2 T=   1661177 s ovh=   270 s [[SII]6731] 
+sii_sep m33     3″    compact        F²=1 T=    973629 s ovh=   270 s [[SII]6731] 
+sii_sep m33     35.3″ sitelle_ccd    F²=1 T=      1579 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6731] 
+sii_sep m33     35.3″ sitelle_emccd  F²=2 T=       591 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6731] pose portée au minimum de cadence (11 s)
+sii_sep m33     35.3″ sitelle_emccd  F²=1 T=       348 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6731] pose portée au minimum de cadence (11 s)
+sii_sep m33     35.3″ thesee12       F²=2 T=      1502 s ovh=   270 s [[SII]6731] 
+sii_sep m33     35.3″ thesee12       F²=1 T=       814 s ovh=   270 s [[SII]6731] 
+sii_sep m33     35.3″ compact        F²=2 T=     12096 s ovh=   270 s [[SII]6731] 
+sii_sep m33     35.3″ compact        F²=1 T=      7013 s ovh=   270 s [[SII]6731] 
+sii_sep m33     35.3″ lvm            T=      1496 s
+sii_sep n891    3″    sitelle_ccd    F²=1 T=    208818 s ovh=  2382 s [SN3:[SII]6731] 
+sii_sep n891    3″    sitelle_emccd  F²=2 T=    447574 s ovh=  1158 s [SN3:[SII]6731] 
+sii_sep n891    3″    sitelle_emccd  F²=1 T=    262173 s ovh=  1158 s [SN3:[SII]6731] 
+sii_sep n891    3″    thesee12       F²=2 T=    635825 s ovh=   270 s [[SII]6731] 
+sii_sep n891    3″    thesee12       F²=1 T=    372812 s ovh=   270 s [[SII]6731] 
+sii_sep n891    3″    compact        F²=2 T=   5436079 s ovh=   270 s [[SII]6731] 
+sii_sep n891    3″    compact        F²=1 T=   3187618 s ovh=   270 s [[SII]6731] 
+sii_sep n891    35.3″ sitelle_ccd    F²=1 T=      3527 s ovh=  2382 s [SN3:[SII]6731] 
+sii_sep n891    35.3″ sitelle_emccd  F²=2 T=      3233 s ovh=  1158 s [SN3:[SII]6731] 
+sii_sep n891    35.3″ sitelle_emccd  F²=1 T=      1894 s ovh=  1158 s [SN3:[SII]6731] 
+sii_sep n891    35.3″ thesee12       F²=2 T=      4702 s ovh=   270 s [[SII]6731] 
+sii_sep n891    35.3″ thesee12       F²=1 T=      2669 s ovh=   270 s [[SII]6731] 
+sii_sep n891    35.3″ compact        F²=2 T=     39314 s ovh=   270 s [[SII]6731] 
+sii_sep n891    35.3″ compact        F²=1 T=     22872 s ovh=   270 s [[SII]6731] 
+sii_sep n891    35.3″ lvm            T=      7883 s
+sii_sep virgo   3″    sitelle_ccd    F²=1 T=    364199 s ovh=  2382 s [SN3:[NII]6583] 
+sii_sep virgo   3″    sitelle_emccd  F²=2 T=    787438 s ovh=  1158 s [SN3:[NII]6583] 
+sii_sep virgo   3″    sitelle_emccd  F²=1 T=    461264 s ovh=  1158 s [SN3:[NII]6583] 
+sii_sep virgo   3″    thesee12       F²=2 T=    675903 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   3″    thesee12       F²=1 T=    396400 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   3″    compact        F²=2 T=   5788264 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   3″    compact        F²=1 T=   3394617 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   3″    dragonfly      T=    334082 s
+sii_sep virgo   35.3″ sitelle_ccd    F²=1 T=      5114 s ovh=  2382 s [SN3:[NII]6583] 
+sii_sep virgo   35.3″ sitelle_emccd  F²=2 T=      5688 s ovh=  1158 s [SN3:[NII]6583] 
+sii_sep virgo   35.3″ sitelle_emccd  F²=1 T=      3330 s ovh=  1158 s [SN3:[NII]6583] 
+sii_sep virgo   35.3″ thesee12       F²=2 T=      5045 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   35.3″ thesee12       F²=1 T=      2834 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   35.3″ compact        F²=2 T=     41878 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   35.3″ compact        F²=1 T=     24423 s ovh=   270 s [[NII]6583] 
+sii_sep virgo   35.3″ lvm            T=     12495 s
+sii_sep virgo   35.3″ dragonfly      T=      3155 s
+joint   cygnus  3″    sitelle_ccd    F²=1 T=      4672 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   cygnus  3″    sitelle_emccd  F²=2 T=      4064 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   cygnus  3″    sitelle_emccd  F²=1 T=      2381 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   cygnus  3″    thesee12       F²=2 T=     13273 s ovh=   270 s [Hβ] 
+joint   cygnus  3″    thesee12       F²=1 T=      7752 s ovh=   270 s [Hβ] 
+joint   cygnus  3″    compact        F²=2 T=    172509 s ovh=   270 s [Hβ] 
+joint   cygnus  3″    compact        F²=1 T=    101073 s ovh=   270 s [Hβ] 
+joint   cygnus  3″    dragonfly      T=      2124 s
+joint   cygnus  35.3″ sitelle_ccd    F²=1 T=       327 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   cygnus  35.3″ sitelle_emccd  F²=2 T=        53 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (37 s)
+joint   cygnus  35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+joint   cygnus  35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+joint   cygnus  35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+joint   cygnus  35.3″ compact        F²=2 T=      1308 s ovh=   270 s [Hβ] 
+joint   cygnus  35.3″ compact        F²=1 T=       722 s ovh=   270 s [Hβ] 
+joint   cygnus  35.3″ lvm            T=       900 s
+joint   cygnus  35.3″ dragonfly      T=       141 s
+joint   w4w5    3″    sitelle_ccd    F²=1 T=      4985 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   w4w5    3″    sitelle_emccd  F²=2 T=      5161 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   w4w5    3″    sitelle_emccd  F²=1 T=      3022 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   w4w5    3″    thesee12       F²=2 T=     14592 s ovh=   270 s [[SII]6716+6731] 
+joint   w4w5    3″    thesee12       F²=1 T=      8506 s ovh=   270 s [[SII]6716+6731] 
+joint   w4w5    3″    compact        F²=2 T=    124333 s ovh=   270 s [[SII]6716+6731] 
+joint   w4w5    3″    compact        F²=1 T=     72846 s ovh=   270 s [[SII]6716+6731] 
+joint   w4w5    3″    dragonfly      T=      1474 s
+joint   w4w5    35.3″ sitelle_ccd    F²=1 T=       326 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+joint   w4w5    35.3″ sitelle_emccd  F²=2 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s)
+joint   w4w5    35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+joint   w4w5    35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (428 s)
+joint   w4w5    35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (428 s)
+joint   w4w5    35.3″ compact        F²=2 T=       956 s ovh=   270 s [[SII]6716+6731] 
+joint   w4w5    35.3″ compact        F²=1 T=       520 s ovh=   270 s [[SII]6716+6731] 
+joint   w4w5    35.3″ lvm            T=       900 s
+joint   w4w5    35.3″ dragonfly      T=       101 s
+joint   n6888   3″    sitelle_ccd    F²=1 T=      2171 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+joint   n6888   3″    sitelle_emccd  F²=2 T=      1259 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+joint   n6888   3″    sitelle_emccd  F²=1 T=       737 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+joint   n6888   3″    thesee12       F²=2 T=      5182 s ovh=   270 s [Hβ] 
+joint   n6888   3″    thesee12       F²=1 T=      2996 s ovh=   270 s [Hβ] 
+joint   n6888   3″    compact        F²=2 T=     66012 s ovh=   270 s [Hβ] 
+joint   n6888   3″    compact        F²=1 T=     38657 s ovh=   270 s [Hβ] 
+joint   n6888   3″    dragonfly      T=      1043 s
+joint   n6888   35.3″ sitelle_ccd    F²=1 T=       166 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+joint   n6888   35.3″ sitelle_emccd  F²=2 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+joint   n6888   35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+joint   n6888   35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+joint   n6888   35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+joint   n6888   35.3″ compact        F²=2 T=       544 s ovh=   270 s [Hβ] 
+joint   n6888   35.3″ compact        F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+joint   n6888   35.3″ lvm            T=       900 s
+joint   n6888   35.3″ dragonfly      T=        77 s
+joint   m33     3″    sitelle_ccd    F²=1 T=     23634 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+joint   m33     3″    sitelle_emccd  F²=2 T=     36498 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+joint   m33     3″    sitelle_emccd  F²=1 T=     21381 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+joint   m33     3″    thesee12       F²=2 T=     65130 s ovh=   270 s [[SII]6716+6731] 
+joint   m33     3″    thesee12       F²=1 T=     38121 s ovh=   270 s [[SII]6716+6731] 
+joint   m33     3″    compact        F²=2 T=    561536 s ovh=   270 s [[SII]6716+6731] 
+joint   m33     3″    compact        F²=1 T=    329014 s ovh=   270 s [[SII]6716+6731] 
+joint   m33     3″    dragonfly      T=     20419 s
+joint   m33     35.3″ sitelle_ccd    F²=1 T=      1171 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+joint   m33     35.3″ sitelle_emccd  F²=2 T=       271 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+joint   m33     35.3″ sitelle_emccd  F²=1 T=       159 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (11 s)
+joint   m33     35.3″ thesee12       F²=2 T=       558 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (558 s)
+joint   m33     35.3″ thesee12       F²=1 T=       558 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (558 s)
+joint   m33     35.3″ compact        F²=2 T=      4159 s ovh=   270 s [[SII]6716+6731] 
+joint   m33     35.3″ compact        F²=1 T=      2348 s ovh=   270 s [[SII]6716+6731] 
+joint   m33     35.3″ lvm            T=       900 s
+joint   m33     35.3″ dragonfly      T=       915 s
+joint   n891    3″    sitelle_ccd    F²=1 T=     81580 s ovh=  2382 s [SN3:[SII]6716+6731] 
+joint   n891    3″    sitelle_emccd  F²=2 T=    169400 s ovh=  1158 s [SN3:[SII]6716+6731] 
+joint   n891    3″    sitelle_emccd  F²=1 T=     99228 s ovh=  1158 s [SN3:[SII]6716+6731] 
+joint   n891    3″    thesee12       F²=2 T=    234928 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    3″    thesee12       F²=1 T=    137710 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    3″    compact        F²=2 T=   2008147 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    3″    compact        F²=1 T=   1177428 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    3″    dragonfly      T=     64349 s
+joint   n891    35.3″ sitelle_ccd    F²=1 T=      1958 s ovh=  2382 s [SN3:[SII]6716+6731] 
+joint   n891    35.3″ sitelle_emccd  F²=2 T=      1224 s ovh=  1158 s [SN3:[SII]6716+6731] 
+joint   n891    35.3″ sitelle_emccd  F²=1 T=       717 s ovh=  1158 s [SN3:[SII]6716+6731] 
+joint   n891    35.3″ thesee12       F²=2 T=      1802 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    35.3″ thesee12       F²=1 T=       983 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    35.3″ compact        F²=2 T=     14597 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    35.3″ compact        F²=1 T=      8449 s ovh=   270 s [[SII]6716+6731] 
+joint   n891    35.3″ lvm            T=      2973 s
+joint   n891    35.3″ dragonfly      T=      1317 s
+joint   virgo   3″    sitelle_ccd    F²=1 T=    415308 s ovh=  2382 s [SN3:[NII]6583] 
+joint   virgo   3″    sitelle_emccd  F²=2 T=    899275 s ovh=  1158 s [SN3:[NII]6583] 
+joint   virgo   3″    sitelle_emccd  F²=1 T=    526776 s ovh=  1158 s [SN3:[NII]6583] 
+joint   virgo   3″    thesee12       F²=2 T=    769262 s ovh=   270 s [[NII]6583] 
+joint   virgo   3″    thesee12       F²=1 T=    451136 s ovh=   270 s [[NII]6583] 
+joint   virgo   3″    compact        F²=2 T=   6587894 s ovh=   270 s [[NII]6583] 
+joint   virgo   3″    compact        F²=1 T=   3863568 s ovh=   270 s [[NII]6583] 
+joint   virgo   3″    dragonfly      T=    334082 s
+joint   virgo   35.3″ sitelle_ccd    F²=1 T=      5594 s ovh=  2382 s [SN3:[NII]6583] 
+joint   virgo   35.3″ sitelle_emccd  F²=2 T=      6496 s ovh=  1158 s [SN3:[NII]6583] 
+joint   virgo   35.3″ sitelle_emccd  F²=1 T=      3803 s ovh=  1158 s [SN3:[NII]6583] 
+joint   virgo   35.3″ thesee12       F²=2 T=      5721 s ovh=   270 s [[NII]6583] 
+joint   virgo   35.3″ thesee12       F²=1 T=      3226 s ovh=   270 s [[NII]6583] 
+joint   virgo   35.3″ compact        F²=2 T=     47639 s ovh=   270 s [[NII]6583] 
+joint   virgo   35.3″ compact        F²=1 T=     27809 s ovh=   270 s [[NII]6583] 
+joint   virgo   35.3″ lvm            T=     12495 s
+joint   virgo   35.3″ dragonfly      T=      3155 s
+omm     cygnus  3″    sitelle_ccd    F²=1 T=      5693 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+omm     cygnus  3″    sitelle_emccd  F²=2 T=      8103 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+omm     cygnus  3″    sitelle_emccd  F²=1 T=      4882 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     cygnus  3″    thesee12       F²=2 T=     27401 s ovh=   270 s [Hβ] 
+omm     cygnus  3″    thesee12       F²=1 T=     16047 s ovh=   270 s [Hβ] 
+omm     cygnus  3″    compact        F²=2 T=    359990 s ovh=   270 s [Hβ] 
+omm     cygnus  3″    compact        F²=1 T=    211001 s ovh=   270 s [Hβ] 
+omm     cygnus  3″    dragonfly      T=      2738 s
+omm     cygnus  35.3″ sitelle_ccd    F²=1 T=       310 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+omm     cygnus  35.3″ sitelle_emccd  F²=2 T=        66 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (37 s)
+/home/thomas/Astro/Python/etc/etc/interferogram.py:305: UserWarning: comptage de photons : lambda max = 0.36 e-/pixel/lecture (> 0.3) : coincidences importantes ; reduire le temps de lecture ou le flux par lecture.
+  var = detector.variance(self.signal, exposure_per_step, n_pixels=n_pixels)
+omm     cygnus  35.3″ sitelle_emccd  F²=1 T=        53 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3, pose portée au minimum de cadence (37 s)
+omm     cygnus  35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+omm     cygnus  35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+omm     cygnus  35.3″ compact        F²=2 T=      2630 s ovh=   270 s [Hβ] 
+omm     cygnus  35.3″ compact        F²=1 T=      1521 s ovh=   270 s [Hβ] 
+omm     cygnus  35.3″ lvm            T=       900 s
+omm     cygnus  35.3″ dragonfly      T=       145 s
+omm     w4w5    3″    sitelle_ccd    F²=1 T=      7165 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+omm     w4w5    3″    sitelle_emccd  F²=2 T=     11685 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] 
+omm     w4w5    3″    sitelle_emccd  F²=1 T=      7205 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     w4w5    3″    thesee12       F²=2 T=     28221 s ovh=   270 s [[SII]6716+6731] 
+omm     w4w5    3″    thesee12       F²=1 T=     16521 s ovh=   270 s [[SII]6716+6731] 
+omm     w4w5    3″    compact        F²=2 T=    240492 s ovh=   270 s [[SII]6716+6731] 
+omm     w4w5    3″    compact        F²=1 T=    140981 s ovh=   270 s [[SII]6716+6731] 
+omm     w4w5    3″    dragonfly      T=      1853 s
+omm     w4w5    35.3″ sitelle_ccd    F²=1 T=       332 s ovh=  3318 s [SN2:Hβ; SN3:[SII]6716+6731] 
+omm     w4w5    35.3″ sitelle_emccd  F²=2 T=        95 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (14 s)
+omm     w4w5    35.3″ sitelle_emccd  F²=1 T=        61 s ovh=  1628 s [SN2:Hβ; SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3, pose portée au minimum de cadence (14 s)
+omm     w4w5    35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (428 s)
+omm     w4w5    35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (428 s)
+omm     w4w5    35.3″ compact        F²=2 T=      1769 s ovh=   270 s [[SII]6716+6731] 
+omm     w4w5    35.3″ compact        F²=1 T=      1014 s ovh=   270 s [[SII]6716+6731] 
+omm     w4w5    35.3″ lvm            T=       900 s
+omm     w4w5    35.3″ dragonfly      T=       103 s
+omm     n6888   3″    sitelle_ccd    F²=1 T=      2126 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+omm     n6888   3″    sitelle_emccd  F²=2 T=      2110 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] 
+omm     n6888   3″    sitelle_emccd  F²=1 T=      1249 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     n6888   3″    thesee12       F²=2 T=      9155 s ovh=   270 s [Hβ] 
+omm     n6888   3″    thesee12       F²=1 T=      5327 s ovh=   270 s [Hβ] 
+omm     n6888   3″    compact        F²=2 T=    120015 s ovh=   270 s [Hβ] 
+omm     n6888   3″    compact        F²=1 T=     70332 s ovh=   270 s [Hβ] 
+omm     n6888   3″    dragonfly      T=      1158 s
+omm     n6888   35.3″ sitelle_ccd    F²=1 T=       141 s ovh=  3318 s [SN2:Hβ; SN3:[NII]6583] 
+omm     n6888   35.3″ sitelle_emccd  F²=2 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+/home/thomas/Astro/Python/etc/etc/interferogram.py:305: UserWarning: comptage de photons : lambda max = 0.37 e-/pixel/lecture (> 0.3) : coincidences importantes ; reduire le temps de lecture ou le flux par lecture.
+  var = detector.variance(self.signal, exposure_per_step, n_pixels=n_pixels)
+omm     n6888   35.3″ sitelle_emccd  F²=1 T=        51 s ovh=  1628 s [SN2:Hβ; SN3:[NII]6583] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3, pose portée au minimum de cadence (14 s), pose portée au minimum de cadence (37 s)
+omm     n6888   35.3″ thesee12       F²=2 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+omm     n6888   35.3″ thesee12       F²=1 T=       428 s ovh=   270 s [Hβ] pose portée au minimum de cadence (428 s)
+omm     n6888   35.3″ compact        F²=2 T=       907 s ovh=   270 s [Hβ] 
+omm     n6888   35.3″ compact        F²=1 T=       503 s ovh=   270 s [Hβ] 
+omm     n6888   35.3″ lvm            T=       900 s
+omm     n6888   35.3″ dragonfly      T=        78 s
+omm     m33     3″    sitelle_ccd    F²=1 T=     40829 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+omm     m33     3″    sitelle_emccd  F²=2 T=     81266 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+omm     m33     3″    sitelle_emccd  F²=1 T=     49482 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     m33     3″    thesee12       F²=2 T=    154882 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     3″    thesee12       F²=1 T=     90779 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     3″    compact        F²=2 T=   1320749 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     3″    compact        F²=1 T=    774224 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     3″    dragonfly      T=     32845 s
+omm     m33     35.3″ sitelle_ccd    F²=1 T=      1154 s ovh=  4064 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] 
+omm     m33     35.3″ sitelle_emccd  F²=2 T=       590 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] pose portée au minimum de cadence (11 s)
+omm     m33     35.3″ sitelle_emccd  F²=1 T=       360 s ovh=  2016 s [SN1:[OII]3727; SN2:Hβ; SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3, pose portée au minimum de cadence (11 s)
+omm     m33     35.3″ thesee12       F²=2 T=      1163 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     35.3″ thesee12       F²=1 T=       652 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     35.3″ compact        F²=2 T=      9584 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     35.3″ compact        F²=1 T=      5578 s ovh=   270 s [[SII]6716+6731] 
+omm     m33     35.3″ lvm            T=       900 s
+omm     m33     35.3″ dragonfly      T=       970 s
+omm     n891    3″    sitelle_ccd    F²=1 T=    185393 s ovh=  2382 s [SN3:[SII]6716+6731] 
+omm     n891    3″    sitelle_emccd  F²=2 T=    401600 s ovh=  1158 s [SN3:[SII]6716+6731] 
+omm     n891    3″    sitelle_emccd  F²=1 T=    246482 s ovh=  1158 s [SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     n891    3″    thesee12       F²=2 T=    546152 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    3″    thesee12       F²=1 T=    320265 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    3″    compact        F²=2 T=   4660653 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    3″    compact        F²=1 T=   2732955 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    3″    dragonfly      T=    123405 s
+omm     n891    35.3″ sitelle_ccd    F²=1 T=      2410 s ovh=  2382 s [SN3:[SII]6716+6731] 
+omm     n891    35.3″ sitelle_emccd  F²=2 T=      2901 s ovh=  1158 s [SN3:[SII]6716+6731] 
+omm     n891    35.3″ sitelle_emccd  F²=1 T=      1768 s ovh=  1158 s [SN3:[SII]6716+6731] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     n891    35.3″ thesee12       F²=2 T=      3996 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    35.3″ thesee12       F²=1 T=      2313 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    35.3″ compact        F²=2 T=     33687 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    35.3″ compact        F²=1 T=     19724 s ovh=   270 s [[SII]6716+6731] 
+omm     n891    35.3″ lvm            T=      4800 s
+omm     n891    35.3″ dragonfly      T=      1584 s
+omm     virgo   3″    sitelle_ccd    F²=1 T=    902870 s ovh=  2382 s [SN3:[NII]6583] 
+omm     virgo   3″    sitelle_emccd  F²=2 T=   1970966 s ovh=  1158 s [SN3:[NII]6583] 
+omm     virgo   3″    sitelle_emccd  F²=1 T=   1209131 s ovh=  1158 s [SN3:[NII]6583] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     virgo   3″    thesee12       F²=2 T=   1666611 s ovh=   270 s [[NII]6583] 
+omm     virgo   3″    thesee12       F²=1 T=    977745 s ovh=   270 s [[NII]6583] 
+omm     virgo   3″    compact        F²=2 T=  14231718 s ovh=   270 s [[NII]6583] 
+omm     virgo   3″    compact        F²=1 T=   8348005 s ovh=   270 s [[NII]6583] 
+omm     virgo   3″    dragonfly      T=    641354 s
+omm     virgo   35.3″ sitelle_ccd    F²=1 T=      8096 s ovh=  2382 s [SN3:[NII]6583] 
+omm     virgo   35.3″ sitelle_emccd  F²=2 T=     14236 s ovh=  1158 s [SN3:[NII]6583] 
+omm     virgo   35.3″ sitelle_emccd  F²=1 T=      8671 s ovh=  1158 s [SN3:[NII]6583] PC saturé (> 0,1 e-/pixel/image à fps max), PC λ>0,3
+omm     virgo   35.3″ thesee12       F²=2 T=     12109 s ovh=   270 s [[NII]6583] 
+omm     virgo   35.3″ thesee12       F²=1 T=      7034 s ovh=   270 s [[NII]6583] 
+omm     virgo   35.3″ compact        F²=2 T=    102753 s ovh=   270 s [[NII]6583] 
+omm     virgo   35.3″ compact        F²=1 T=     60125 s ovh=   270 s [[NII]6583] 
+omm     virgo   35.3″ lvm            T=     21882 s
+omm     virgo   35.3″ dragonfly      T=      5351 s
+rouge   cygnus  3″    sitelle_ccd    F²=1 T=      2279 s ovh=  2382 s [SN3:[SII]6716+6731] 
+rouge   cygnus  3″    sitelle_emccd  F²=2 T=      1771 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   cygnus  3″    sitelle_emccd  F²=1 T=      1038 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   cygnus  3″    thesee12       F²=2 T=      3595 s ovh=   270 s [[SII]6716+6731] 
+rouge   cygnus  3″    thesee12       F²=1 T=      2071 s ovh=   270 s [[SII]6716+6731] 
+rouge   cygnus  3″    compact        F²=2 T=     30285 s ovh=   270 s [[SII]6716+6731] 
+rouge   cygnus  3″    compact        F²=1 T=     17685 s ovh=   270 s [[SII]6716+6731] 
+rouge   cygnus  3″    dragonfly      T=      1114 s
+rouge   cygnus  35.3″ sitelle_ccd    F²=1 T=       164 s ovh=  2382 s [SN3:[SII]6716+6731] 
+rouge   cygnus  35.3″ sitelle_emccd  F²=2 T=        37 s ovh=  1158 s [SN3:[SII]6716+6731] pose portée au minimum de cadence (37 s)
+rouge   cygnus  35.3″ sitelle_emccd  F²=1 T=        37 s ovh=  1158 s [SN3:[SII]6716+6731] pose portée au minimum de cadence (37 s)
+rouge   cygnus  35.3″ thesee12       F²=2 T=       318 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (318 s)
+rouge   cygnus  35.3″ thesee12       F²=1 T=       318 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (318 s)
+rouge   cygnus  35.3″ compact        F²=2 T=       318 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (318 s)
+rouge   cygnus  35.3″ compact        F²=1 T=       318 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (318 s)
+rouge   cygnus  35.3″ lvm            T=       900 s
+rouge   cygnus  35.3″ dragonfly      T=        73 s
+rouge   w4w5    3″    sitelle_ccd    F²=1 T=      4257 s ovh=  2382 s [SN3:[SII]6716+6731] 
+rouge   w4w5    3″    sitelle_emccd  F²=2 T=      4892 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   w4w5    3″    sitelle_emccd  F²=1 T=      2866 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   w4w5    3″    thesee12       F²=2 T=      9836 s ovh=   270 s [[SII]6716+6731] 
+rouge   w4w5    3″    thesee12       F²=1 T=      5734 s ovh=   270 s [[SII]6716+6731] 
+rouge   w4w5    3″    compact        F²=2 T=     83592 s ovh=   270 s [[SII]6716+6731] 
+rouge   w4w5    3″    compact        F²=1 T=     48987 s ovh=   270 s [[SII]6716+6731] 
+rouge   w4w5    3″    dragonfly      T=      1032 s
+rouge   w4w5    35.3″ sitelle_ccd    F²=1 T=       267 s ovh=  2382 s [SN3:[SII]6716+6731] 
+rouge   w4w5    35.3″ sitelle_emccd  F²=2 T=        38 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   w4w5    35.3″ sitelle_emccd  F²=1 T=        37 s ovh=  1158 s [SN3:[SII]6716+6731] pose portée au minimum de cadence (37 s)
+rouge   w4w5    35.3″ thesee12       F²=2 T=       317 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (317 s)
+rouge   w4w5    35.3″ thesee12       F²=1 T=       317 s ovh=   270 s [[SII]6716+6731] pose portée au minimum de cadence (317 s)
+rouge   w4w5    35.3″ compact        F²=2 T=       667 s ovh=   270 s [[SII]6716+6731] 
+rouge   w4w5    35.3″ compact        F²=1 T=       352 s ovh=   270 s [[SII]6716+6731] 
+rouge   w4w5    35.3″ lvm            T=       900 s
+rouge   w4w5    35.3″ dragonfly      T=        67 s
+rouge   n6888   3″    sitelle_ccd    F²=1 T=       581 s ovh=  2382 s [SN3:[NII]6583] 
+rouge   n6888   3″    sitelle_emccd  F²=2 T=       166 s ovh=  1158 s [SN3:[NII]6583] 
+rouge   n6888   3″    sitelle_emccd  F²=1 T=        95 s ovh=  1158 s [SN3:[NII]6583] 
+rouge   n6888   3″    thesee12       F²=2 T=       317 s ovh=   270 s [[NII]6583] pose portée au minimum de cadence (317 s)
+rouge   n6888   3″    thesee12       F²=1 T=       317 s ovh=   270 s [[NII]6583] pose portée au minimum de cadence (317 s)
+rouge   n6888   3″    compact        F²=2 T=      2114 s ovh=   270 s [[NII]6583] 
+rouge   n6888   3″    compact        F²=1 T=      1161 s ovh=   270 s [[NII]6583] 
+rouge   n6888   3″    dragonfly      T=       280 s
+rouge   n6888   35.3″ sitelle_ccd    F²=1 T=        48 s ovh=  2382 s [SN3:[NII]6583] 
+rouge   n6888   35.3″ sitelle_emccd  F²=2 T=        37 s ovh=  1158 s [SN3:[NII]6583] pose portée au minimum de cadence (37 s)
+rouge   n6888   35.3″ sitelle_emccd  F²=1 T=        37 s ovh=  1158 s [SN3:[NII]6583] pose portée au minimum de cadence (37 s)
+rouge   n6888   35.3″ thesee12       F²=2 T=       317 s ovh=   270 s [[NII]6583] pose portée au minimum de cadence (317 s)
+rouge   n6888   35.3″ thesee12       F²=1 T=       317 s ovh=   270 s [[NII]6583] pose portée au minimum de cadence (317 s)
+rouge   n6888   35.3″ compact        F²=2 T=       317 s ovh=   270 s [[NII]6583] pose portée au minimum de cadence (317 s)
+rouge   n6888   35.3″ compact        F²=1 T=       317 s ovh=   270 s [[NII]6583] pose portée au minimum de cadence (317 s)
+rouge   n6888   35.3″ lvm            T=       900 s
+rouge   n6888   35.3″ dragonfly      T=        21 s
+rouge   n891    3″    sitelle_ccd    F²=1 T=     77989 s ovh=  2382 s [SN3:[SII]6716+6731] 
+rouge   n891    3″    sitelle_emccd  F²=2 T=    161561 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   n891    3″    sitelle_emccd  F²=1 T=     94636 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   n891    3″    thesee12       F²=2 T=    226112 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    3″    thesee12       F²=1 T=    132535 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    3″    compact        F²=2 T=   1932757 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    3″    compact        F²=1 T=   1133234 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    3″    dragonfly      T=     64349 s
+rouge   n891    35.3″ sitelle_ccd    F²=1 T=      1905 s ovh=  2382 s [SN3:[SII]6716+6731] 
+rouge   n891    35.3″ sitelle_emccd  F²=2 T=      1167 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   n891    35.3″ sitelle_emccd  F²=1 T=       684 s ovh=  1158 s [SN3:[SII]6716+6731] 
+rouge   n891    35.3″ thesee12       F²=2 T=      1738 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    35.3″ thesee12       F²=1 T=       946 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    35.3″ compact        F²=2 T=     14053 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    35.3″ compact        F²=1 T=      8164 s ovh=   270 s [[SII]6716+6731] 
+rouge   n891    35.3″ lvm            T=      2973 s
+rouge   n891    35.3″ dragonfly      T=      1317 s
+rouge   virgo   3″    sitelle_ccd    F²=1 T=    364199 s ovh=  2382 s [SN3:[NII]6583] 
+rouge   virgo   3″    sitelle_emccd  F²=2 T=    787438 s ovh=  1158 s [SN3:[NII]6583] 
+rouge   virgo   3″    sitelle_emccd  F²=1 T=    461264 s ovh=  1158 s [SN3:[NII]6583] 
+rouge   virgo   3″    thesee12       F²=2 T=    675903 s ovh=   270 s [[NII]6583] 
+rouge   virgo   3″    thesee12       F²=1 T=    396400 s ovh=   270 s [[NII]6583] 
+rouge   virgo   3″    compact        F²=2 T=   5788264 s ovh=   270 s [[NII]6583] 
+rouge   virgo   3″    compact        F²=1 T=   3394617 s ovh=   270 s [[NII]6583] 
+rouge   virgo   3″    dragonfly      T=    334082 s
+rouge   virgo   35.3″ sitelle_ccd    F²=1 T=      5114 s ovh=  2382 s [SN3:[NII]6583] 
+rouge   virgo   35.3″ sitelle_emccd  F²=2 T=      5688 s ovh=  1158 s [SN3:[NII]6583] 
+rouge   virgo   35.3″ sitelle_emccd  F²=1 T=      3330 s ovh=  1158 s [SN3:[NII]6583] 
+rouge   virgo   35.3″ thesee12       F²=2 T=      5045 s ovh=   270 s [[NII]6583] 
+rouge   virgo   35.3″ thesee12       F²=1 T=      2834 s ovh=   270 s [[NII]6583] 
+rouge   virgo   35.3″ compact        F²=2 T=     41878 s ovh=   270 s [[NII]6583] 
+rouge   virgo   35.3″ compact        F²=1 T=     24423 s ovh=   270 s [[NII]6583] 
+rouge   virgo   35.3″ lvm            T=     12495 s
+rouge   virgo   35.3″ dragonfly      T=      3155 s
+-> /home/thomas/Astro/Python/etc/niches/v2

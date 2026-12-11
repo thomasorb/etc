@@ -1,0 +1,309 @@
+## Contrôle 7 : SITELLE v5 / v4 (t_point)
+  écart max |v5/v4 - 1| = 0.00e+00
+
+## Ratios v5/v4 (t_point)
+cygnus  1.05 | 1.05 | 1.05 | 1.05 | 1.05 | 1.05
+w4w5  1.06 | 1.05 | 1.06 | 1.06 | 1.06 | 1.06
+n6888  1.18 | 1.17 | 1.09 | 1.12 | 1.57 | 1.57
+m33  1.06 | 1.06 | 1.06 | 1.06 | 1.06 | 1.06
+n891  1.06 | 1.06 | 1.06 | 1.06 | 1.06 | 1.06
+virgo  1.06 | 1.06 | 1.06 | 1.06 | 1.06 | 1.06
+cyg_v  1.06 | 1.05 | 1.05 | 1.05 | 1.04 | 1.04
+m33_v  1.05 | 1.05 | 1.06 | 1.06 | 1.05 | 1.05
+w4w5_v  1.05 | 1.05 | 1.05 | 1.05 | 1.1 | 1.2
+m31pn 22 — | — | — | — | — | —
+m31pn 22.5 — | — | — | — | — | —
+m31pn 23 1.19 | 1.2 | 1.08 | 1.14 | 1.64 | 1.64
+m31pn 23.5 1.18 | 1.19 | 1.05 | 1.05 | 1.2 | 1.26
+m31pn 24 1.05 | 1.07 | 1.05 | 1.05 | 1.19 | 1.21
+m31pn 24.5 1.05 | 1.06 | 1.05 | 1.05 | 1.08 | 1.16
+m31pn 25 1.05 | 1.06 | 1.05 | 1.05 | 1.05 | 1.05
+m31pn 25.5 1.05 | 1.07 | 1.05 | 1.05 | 1.05 | 1.05
+m31pn 26 1.05 | 1.07 | 1.05 | 1.05 | 1.05 | 1.05
+
+## Décomposition (C1 sombre nominale ; THÉSÉE OMM réf)
+C1_sombre_nom cygnus  1.05 1.051 1.05 0.9986 1.002 1 0.9991 0.8532 0.8519 0.07 0.1096 11.41 13.96 30.06 4 3.884 1
+C1_sombre_nom w4w5  1.056 1.056 1.05 0.9986 1.007 1 0.9997 0.8532 0.852 0.07 0.1096 12.15 14.86 88.91 4 10.78 1
+C1_sombre_nom n6888  1.178 1.222 1.211 1.008 1.001 1 0.9636 0.8531 0.8599 0.07 0.07575 9.354 16.55 2.073 2.076 0.3263 1
+C1_sombre_nom m33  1.062 1.056 1.05 0.9981 1.008 1 1.006 0.8529 0.8514 0.07 0.1098 7.906 9.653 47.06 4 8.766 5
+C1_sombre_nom n891  1.063 1.056 1.05 0.998 1.008 1 1.006 0.8529 0.8512 0.07 0.1098 7.187 8.772 50.64 4 10.38 24
+C1_sombre_nom virgo  1.06 1.052 1.052 0.9974 1.002 1 1.008 0.8525 0.8503 0.07 0.1099 4.806 5.863 25.72 4 7.88 104
+C1_sombre_nom cyg_v  1.056 1.047 1.053 0.9984 0.996 1 1.008 0.853 0.8516 0.07 0.1091 8.056 9.899 15.34 4 3.78 2
+C1_sombre_nom m33_v  1.055 1.051 1.053 0.9974 1.001 1 1.004 0.8525 0.8503 0.07 0.1096 4.649 5.686 19.33 4 8.252 2
+C1_sombre_nom w4w5_v  1.05 1.05 1.053 0.9986 0.999 1 0.9992 0.8526 0.8514 0.07 0.107 5.413 6.779 11.74 4 4.304 1
+C1_sombre_nom m31pn 23 1.187 1.239 1.217 1.018 0.9998 1 0.9578 0.8458 0.8614 0.0405 0.06259 13.46 16.68 2 2 0.2952 1
+C1_sombre_nom m31pn 23.5 1.179 1.202 1.194 1.007 1 1 0.9808 0.8528 0.8589 0.07 0.07827 6.722 11.51 2.107 2.105 0.6225 1
+C1_sombre_nom m31pn 24 1.053 1.056 1.056 1.002 0.9982 1 0.9972 0.8528 0.8546 0.07 0.09615 6.049 8.432 3.788 3.788 1.244 1
+C1_sombre_nom m31pn 24.5 1.048 1.05 1.05 0.9995 1 1 0.9989 0.8527 0.8522 0.07 0.1045 5.624 7.215 8.18 4 2.889 1
+C1_sombre_nom m31pn 25 1.048 1.048 1.05 0.9981 1.001 1 0.9995 0.8526 0.851 0.07 0.1083 5.356 6.627 18.64 4 6.912 1
+C1_sombre_nom m31pn 25.5 1.052 1.048 1.05 0.9981 1 1 1.004 0.8526 0.851 0.07 0.108 5.187 6.436 21.95 4 8.407 2
+C1_sombre_nom m31pn 26 1.054 1.048 1.05 0.9977 1 1 1.006 0.8526 0.8506 0.07 0.1092 5.08 6.238 21.16 4 8.273 5
+TH_OMM_ref cygnus  1.046 1.049 1.05 0.998 1.001 1 0.997 0.853 0.8513 0.07 0.1065 8.094 6.105 5.564 4 1.013 1
+TH_OMM_ref w4w5  1.056 1.058 1.05 1 1.008 1 0.9986 0.853 0.8529 0.07 0.1005 8.107 6.482 14.55 4 2.644 1
+TH_OMM_ref n6888  1.569 2 1.23 1.029 0.6534 2.418 0.7847 0.8254 0.8496 0.02504 0.02874 16.7 16.7 2 2 0.1764 1
+TH_OMM_ref m33  1.06 1.055 1.05 0.9961 1.008 1 1.005 0.8527 0.8494 0.07 0.1097 5.948 4.356 24.48 4 6.062 2
+TH_OMM_ref n891  1.06 1.054 1.05 0.996 1.008 1 1.006 0.8527 0.8492 0.07 0.1093 5.583 4.104 38.52 4 10.16 7
+TH_OMM_ref virgo  1.057 1.048 1.052 0.994 1.002 1 1.008 0.8522 0.8471 0.07 0.1097 3.655 2.678 19.13 4 7.708 27
+TH_OMM_ref cyg_v  1.044 1.045 1.053 0.9965 0.9964 1 0.9985 0.8527 0.8497 0.07 0.1082 5.807 4.311 5.631 4 1.926 1
+TH_OMM_ref m33_v  1.046 1.047 1.053 0.9948 0.9994 1 0.9994 0.8523 0.8479 0.07 0.1085 3.955 2.929 9.893 4 4.964 1
+TH_OMM_ref w4w5_v  1.104 1.11 1.113 0.9977 0.9996 1 0.9946 0.8524 0.8505 0.07 0.1009 4.314 3.434 2.788 2.785 1.282 1
+TH_OMM_ref m31pn 23 1.641 2 1.217 1.031 0.7655 2.083 0.8204 0.8226 0.8479 0.02386 0.02739 16.7 16.7 2 2 0.2379 1
+TH_OMM_ref m31pn 23.5 1.203 1.268 1.217 1.042 1 1 0.9487 0.8238 0.8579 0.02437 0.04413 15.05 9.545 2 2 0.2639 1
+TH_OMM_ref m31pn 24 1.192 1.218 1.217 1 1 1 0.9789 0.8509 0.8514 0.05303 0.09996 6.546 3.986 2 2 0.607 1
+TH_OMM_ref m31pn 24.5 1.083 1.087 1.082 1.005 1 1 0.9958 0.8525 0.8565 0.07 0.0773 4.779 4.968 3.138 3.138 1.304 1
+TH_OMM_ref m31pn 25 1.049 1.05 1.05 1 1 1 0.999 0.8525 0.8529 0.07 0.09296 4.666 4.034 7.29 4 3.103 1
+TH_OMM_ref m31pn 25.5 1.046 1.047 1.05 0.9968 1.001 1 0.9996 0.8525 0.8497 0.07 0.1048 4.595 3.522 17.76 4 7.676 1
+TH_OMM_ref m31pn 26 1.049 1.046 1.05 0.9955 1.001 1 1.003 0.8525 0.8486 0.07 0.1084 4.55 3.372 21.87 4 9.546 2
+
+## Flux (contrôle 2) et régime
+C1_sombre_nom cygnus 0.799 0.07 0.126 0.853 11.4 30.1 3.88 
+C1_sombre_nom w4w5 0.851 0.07 0.126 0.853 12.1 88.9 10.8 
+C1_sombre_nom n6888 0.655 0.07 0.122 0.853 9.35 2.07 0.326 
+C1_sombre_nom m33 0.554 0.07 0.126 0.853 7.91 47.1 8.77 
+C1_sombre_nom n891 0.503 0.07 0.126 0.853 7.19 50.6 10.4 large_programme
+C1_sombre_nom virgo 0.337 0.07 0.126 0.853 4.81 25.7 7.88 large_programme
+C1_sombre_nom cyg_v 0.564 0.07 0.127 0.853 8.06 15.3 3.78 large_programme
+C1_sombre_nom m33_v 0.326 0.07 0.127 0.852 4.65 19.3 8.25 
+C1_sombre_nom w4w5_v 0.379 0.07 0.127 0.853 5.41 11.7 4.3 
+C1_sombre_opt cygnus 1.05 0.07 0.126 0.853 15 29.7 2.91 
+C1_sombre_opt w4w5 1.12 0.07 0.126 0.853 16 87.8 8.08 
+C1_sombre_opt n6888 0.861 0.07 0.122 0.853 12.3 2.08 0.25 
+C1_sombre_opt m33 0.729 0.07 0.126 0.853 10.4 58.1 8.22 
+C1_sombre_opt n891 0.663 0.07 0.126 0.853 9.47 66.7 10.4 
+C1_sombre_opt virgo 0.443 0.07 0.126 0.853 6.32 33.8 7.88 large_programme
+C1_sombre_opt cyg_v 0.708 0.07 0.127 0.853 10.1 30.8 6.06 
+C1_sombre_opt m33_v 0.408 0.07 0.127 0.853 5.83 19.4 6.61 
+C1_sombre_opt w4w5_v 0.475 0.07 0.127 0.853 6.79 11.8 3.45 
+C1_OMM_ref cygnus 1.02 0.07 0.127 0.853 14.6 60 6.07 
+C1_OMM_ref w4w5 1.02 0.07 0.126 0.853 14.6 78.3 7.91 
+C1_OMM_ref n6888 0.749 0.07 0.125 0.853 10.7 2.95 0.407 
+C1_OMM_ref m33 0.75 0.07 0.127 0.853 10.7 66 9.08 large_programme
+C1_OMM_ref n891 0.704 0.07 0.127 0.853 10 72.7 10.7 large_programme
+C1_OMM_ref virgo 0.458 0.07 0.126 0.853 6.54 35.1 7.89 large_programme
+C1_OMM_ref cyg_v 0.798 0.07 0.127 0.853 11.4 35.5 6.18 large_programme
+C1_OMM_ref m33_v 0.543 0.07 0.127 0.853 7.76 31.1 7.95 
+C1_OMM_ref w4w5_v 0.593 0.07 0.127 0.853 8.46 33.1 7.77 
+C1_OMM_zen cygnus 0.909 0.07 0.127 0.853 13 47.7 5.41 
+C1_OMM_zen w4w5 0.927 0.07 0.126 0.853 13.2 64.6 7.19 
+C1_OMM_zen n6888 0.692 0.07 0.124 0.853 9.88 2.61 0.389 
+C1_OMM_zen m33 0.656 0.07 0.126 0.853 9.37 57.8 9.08 large_programme
+C1_OMM_zen n891 0.61 0.07 0.127 0.853 8.71 62.5 10.6 large_programme
+C1_OMM_zen virgo 0.402 0.07 0.126 0.853 5.74 30.8 7.9 large_programme
+C1_OMM_zen cyg_v 0.688 0.07 0.127 0.853 9.82 26.3 5.32 large_programme
+C1_OMM_zen m33_v 0.447 0.07 0.127 0.853 6.38 28 8.72 
+C1_OMM_zen w4w5_v 0.496 0.07 0.127 0.853 7.08 23.2 6.51 
+TH_OMM_ref cygnus 0.567 0.07 0.131 0.853 8.09 5.56 1.01 large_programme
+TH_OMM_ref w4w5 0.568 0.07 0.131 0.853 8.11 14.6 2.64 large_programme
+TH_OMM_ref n6888 0.418 0.025 0.0453 0.825 16.7 2 0.176 fps_depasse (cube court : porté au cube minimal)
+TH_OMM_ref m33 0.417 0.07 0.131 0.853 5.95 24.5 6.06 large_programme
+TH_OMM_ref n891 0.391 0.07 0.131 0.853 5.58 38.5 10.2 
+TH_OMM_ref virgo 0.256 0.07 0.131 0.852 3.65 19.1 7.71 large_programme
+TH_OMM_ref cyg_v 0.407 0.07 0.131 0.853 5.81 5.63 1.93 large_programme
+TH_OMM_ref m33_v 0.277 0.07 0.131 0.852 3.96 9.89 4.96 
+TH_OMM_ref w4w5_v 0.302 0.07 0.13 0.852 4.31 2.79 1.28 large_programme
+TH_OMM_zen cygnus 0.505 0.07 0.131 0.853 7.21 4.42 0.903 large_programme
+TH_OMM_zen w4w5 0.516 0.07 0.131 0.853 7.36 12 2.4 large_programme
+TH_OMM_zen n6888 0.387 0.0232 0.0419 0.821 16.7 2 0.176 fps_depasse (cube court : porté au cube minimal)
+TH_OMM_zen m33 0.365 0.07 0.131 0.853 5.21 18.8 5.31 large_programme
+TH_OMM_zen n891 0.339 0.07 0.131 0.853 4.84 33.8 10.3 
+TH_OMM_zen virgo 0.225 0.07 0.131 0.852 3.2 16.6 7.61 large_programme
+TH_OMM_zen cyg_v 0.35 0.07 0.131 0.853 5 4.17 1.66 large_programme
+TH_OMM_zen m33_v 0.228 0.07 0.131 0.852 3.25 6.69 4.08 
+TH_OMM_zen w4w5_v 0.253 0.07 0.128 0.852 3.61 2.12 1.16 large_programme
+
+## Drapeaux
+principal C1_sombre_nom m31pn 22 fps_depasse (cube court : porté au cube minimal)
+principal C1_sombre_nom m31pn 22.5 fps_depasse (cube court : porté au cube minimal)
+principal C1_sombre_opt m31pn 22 fps_depasse (cube court : porté au cube minimal)
+principal C1_sombre_opt m31pn 22.5 fps_depasse (cube court : porté au cube minimal)
+principal C1_sombre_opt m31pn 23 fps_depasse (cube court : porté au cube minimal)
+principal C1_OMM_ref m31pn 22 fps_depasse (cube court : porté au cube minimal)
+principal C1_OMM_zen m31pn 22 fps_depasse (cube court : porté au cube minimal)
+principal C1_OMM_zen m31pn 22.5 fps_depasse (cube court : porté au cube minimal)
+principal TH_OMM_ref n6888  fps_depasse (cube court : porté au cube minimal)
+réf. mode EM TH_OMM_ref n6888  fps_depasse (cube court : porté au cube minimal)
+principal TH_OMM_ref m31pn 22 fps_depasse (cube court : porté au cube minimal), large_programme
+principal TH_OMM_ref m31pn 22.5 fps_depasse (cube court : porté au cube minimal), large_programme
+principal TH_OMM_ref m31pn 23 fps_depasse (cube court : porté au cube minimal), large_programme
+principal TH_OMM_zen n6888  fps_depasse (cube court : porté au cube minimal)
+principal TH_OMM_zen m31pn 22 fps_depasse (cube court : porté au cube minimal), large_programme
+principal TH_OMM_zen m31pn 22.5 fps_depasse (cube court : porté au cube minimal), large_programme
+principal TH_OMM_zen m31pn 23 fps_depasse (cube court : porté au cube minimal), large_programme
+principal TH_OMM_zen m31pn 23.5 fps_depasse (cube court : porté au cube minimal), large_programme
+fps 8,6 C1_sombre_nom cygnus  fps_depasse (flux : f = f_max, x > cible)
+fps 8,6 C1_sombre_nom w4w5  fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom cygnus  fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom w4w5  fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom m33  fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom cyg_v  fps_depasse (flux : f = f_max, x > cible), large_programme
+x_cible 0,03 TH_OMM_ref cygnus  fps_depasse (flux : f = f_max, x > cible), large_programme
+x_cible 0,03 TH_OMM_ref w4w5  fps_depasse (flux : f = f_max, x > cible), large_programme
+x_cible 0,15 C1_sombre_nom cygnus  x_trame > 0,1
+x_cible 0,15 C1_sombre_nom w4w5  x_trame > 0,1
+x_cible 0,15 C1_sombre_nom m33  x_trame > 0,1
+x_cible 0,15 C1_sombre_nom cyg_v  large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref cygnus  large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref w4w5  large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref m33  large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref cyg_v  large_programme, x_trame > 0,1
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 22 fps_depasse (cube court : porté au cube minimal)
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 22.5 fps_depasse (cube court : porté au cube minimal)
+s_stock visé (x >= 0,05) TH_OMM_ref n6888  fps_depasse (cube court : porté au cube minimal)
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 22 fps_depasse (cube court : porté au cube minimal), large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 22.5 fps_depasse (cube court : porté au cube minimal), large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 23 fps_depasse (cube court : porté au cube minimal), large_programme
+
+## ρ (temps total / SITELLE Calar Alto)
+1. Restes de SN (Cygnus Loop SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.959 2.73
+2. HII du nord (W4/W5) SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.947 1.52
+3. Anneau WR (NGC 6888) SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.984 0.0162
+4. M33 entier SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.927 1.04
+5. DIG extraplanaire (NGC 89 SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.917 0.372
+6. Queues en amas (Virgo) SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.915 5.14
+7. Cygnus Loop, cube vert (c SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.942 1.4
+8. Régions HII de M33, cube  SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.929 0.28
+9. W4/W5, cube vert SITELLE_CFHT sombre ORB (CFHT 3,6 m) 0.944 0.515
+1. Restes de SN (Cygnus Loop C1_x1 sombre nominale 0.173 0.0988
+2. HII du nord (W4/W5) C1_x1 sombre nominale 0.338 0.108
+3. Anneau WR (NGC 6888) C1_x1 sombre nominale 0.149 0.000491
+4. M33 entier C1_x1 sombre nominale 0.74 0.166
+5. DIG extraplanaire (NGC 89 C1_x1 sombre nominale 3.87 0.313
+6. Queues en amas (Virgo) C1_x1 sombre nominale 0.92 1.03
+7. Cygnus Loop, cube vert (c C1_x1 sombre nominale 0.647 0.192
+8. Régions HII de M33, cube  C1_x1 sombre nominale 1.04 0.0624
+9. W4/W5, cube vert C1_x1 sombre nominale 0.401 0.0437
+1. Restes de SN (Cygnus Loop C1_x1 sombre optimisée 0.131 0.0745
+2. HII du nord (W4/W5) C1_x1 sombre optimisée 0.254 0.0815
+3. Anneau WR (NGC 6888) C1_x1 sombre optimisée 0.12 0.000395
+4. M33 entier C1_x1 sombre optimisée 0.556 0.124
+5. DIG extraplanaire (NGC 89 C1_x1 sombre optimisée 2.9 0.235
+6. Queues en amas (Virgo) C1_x1 sombre optimisée 0.699 0.784
+7. Cygnus Loop, cube vert (c C1_x1 sombre optimisée 0.516 0.153
+8. Régions HII de M33, cube  C1_x1 sombre optimisée 0.832 0.0501
+9. W4/W5, cube vert C1_x1 sombre optimisée 0.322 0.0352
+1. Restes de SN (Cygnus Loop C1_x1 OMM référence nominale 0.27 0.205
+2. HII du nord (W4/W5) C1_x1 OMM référence nominale 0.498 0.213
+3. Anneau WR (NGC 6888) C1_x1 OMM référence nominale 0.18 0.000789
+4. M33 entier C1_x1 OMM référence nominale 1.23 0.366
+5. DIG extraplanaire (NGC 89 C1_x1 OMM référence nominale 6.62 0.715
+6. Queues en amas (Virgo) C1_x1 OMM référence nominale 1.51 2.26
+7. Cygnus Loop, cube vert (c C1_x1 OMM référence nominale 1.05 0.416
+8. Régions HII de M33, cube  C1_x1 OMM référence nominale 2 0.16
+9. W4/W5, cube vert C1_x1 OMM référence nominale 0.718 0.105
+1. Restes de SN (Cygnus Loop C1_x1 OMM zénith nominale 0.241 0.183
+2. HII du nord (W4/W5) C1_x1 OMM zénith nominale 0.452 0.193
+3. Anneau WR (NGC 6888) C1_x1 OMM zénith nominale 0.173 0.00076
+4. M33 entier C1_x1 OMM zénith nominale 1.07 0.32
+5. DIG extraplanaire (NGC 89 C1_x1 OMM zénith nominale 5.74 0.62
+6. Queues en amas (Virgo) C1_x1 OMM zénith nominale 1.32 1.98
+7. Cygnus Loop, cube vert (c C1_x1 OMM zénith nominale 0.907 0.359
+8. Régions HII de M33, cube  C1_x1 OMM zénith nominale 1.64 0.132
+9. W4/W5, cube vert C1_x1 OMM zénith nominale 0.603 0.0876
+1. Restes de SN (Cygnus Loop THESEE OMM référence globale 0,35 0.446 0.725
+2. HII du nord (W4/W5) THESEE OMM référence globale 0,35 0.792 0.726
+3. Anneau WR (NGC 6888) THESEE OMM référence globale 0,35 0.185 0.00174
+4. M33 entier THESEE OMM référence globale 0,35 1.37 0.876
+5. DIG extraplanaire (NGC 89 THESEE OMM référence globale 0,35 2.21 0.511
+6. Queues en amas (Virgo) THESEE OMM référence globale 0,35 1.17 3.75
+7. Cygnus Loop, cube vert (c THESEE OMM référence globale 0,35 1.58 1.34
+8. Régions HII de M33, cube  THESEE OMM référence globale 0,35 2.09 0.359
+9. W4/W5, cube vert THESEE OMM référence globale 0,35 1.16 0.361
+1. Restes de SN (Cygnus Loop THESEE OMM zénith globale 0,35 0.4 0.651
+2. HII du nord (W4/W5) THESEE OMM zénith globale 0,35 0.722 0.661
+3. Anneau WR (NGC 6888) THESEE OMM zénith globale 0,35 0.185 0.00174
+4. M33 entier THESEE OMM zénith globale 0,35 1.2 0.768
+5. DIG extraplanaire (NGC 89 THESEE OMM zénith globale 0,35 1.92 0.443
+6. Queues en amas (Virgo) THESEE OMM zénith globale 0,35 1.03 3.29
+7. Cygnus Loop, cube vert (c THESEE OMM zénith globale 0,35 1.36 1.16
+8. Régions HII de M33, cube  THESEE OMM zénith globale 0,35 1.72 0.296
+9. W4/W5, cube vert THESEE OMM zénith globale 0,35 1.06 0.329
+
+## Variantes
+fps 8,6 C1_sombre_nom cygnus 0.9971 8.6 0.0928 0.856 3.87 1 fps_depasse (flux : f = f_max, x > cible)
+fps 8,6 C1_sombre_nom w4w5 0.9991 8.6 0.0989 0.854 10.8 1 fps_depasse (flux : f = f_max, x > cible)
+fps 8,6 C1_sombre_nom m33 0.9923 7.91 0.07 0.86 8.7 5 
+fps 8,6 C1_sombre_nom cyg_v 0.9923 8.06 0.07 0.86 3.75 2 large_programme
+fps 8,6 TH_OMM_ref cygnus 0.9926 8.09 0.07 0.86 1.01 1 large_programme
+fps 8,6 TH_OMM_ref w4w5 0.9923 8.11 0.07 0.86 2.62 1 large_programme
+fps 8,6 TH_OMM_ref m33 0.9922 5.95 0.07 0.859 6.01 2 large_programme
+fps 8,6 TH_OMM_ref cyg_v 0.9924 5.81 0.07 0.859 1.91 1 large_programme
+T_cube <= 4 h C1_sombre_nom cygnus 1 11.4 0.07 0.853 3.88 1 
+T_cube <= 4 h C1_sombre_nom w4w5 1.012 12.1 0.07 0.853 3.59 3 large_programme
+T_cube <= 4 h C1_sombre_nom m33 1.009 7.91 0.07 0.853 3.98 11 large_programme
+T_cube <= 4 h C1_sombre_nom cyg_v 1 8.06 0.07 0.853 3.78 2 large_programme
+T_cube <= 4 h TH_OMM_ref cygnus 1 8.09 0.07 0.853 1.01 1 large_programme
+T_cube <= 4 h TH_OMM_ref w4w5 1 8.11 0.07 0.853 2.64 1 large_programme
+T_cube <= 4 h TH_OMM_ref m33 1.011 5.95 0.07 0.853 3.03 4 large_programme
+T_cube <= 4 h TH_OMM_ref cyg_v 1 5.81 0.07 0.853 1.93 1 large_programme
+x_cible 0,03 C1_sombre_nom cygnus 1.004 16.7 0.0478 0.85 3.9 1 fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom w4w5 1.002 16.7 0.0509 0.851 10.8 1 fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom m33 1.016 16.7 0.0331 0.839 8.91 5 fps_depasse (flux : f = f_max, x > cible)
+x_cible 0,03 C1_sombre_nom cyg_v 1.015 16.7 0.0338 0.84 3.84 2 fps_depasse (flux : f = f_max, x > cible), large_programme
+x_cible 0,03 TH_OMM_ref cygnus 1.014 16.7 0.0339 0.84 1.03 1 fps_depasse (flux : f = f_max, x > cible), large_programme
+x_cible 0,03 TH_OMM_ref w4w5 1.015 16.7 0.034 0.84 2.68 1 fps_depasse (flux : f = f_max, x > cible), large_programme
+x_cible 0,03 TH_OMM_ref m33 1.021 13.9 0.03 0.835 6.19 2 large_programme
+x_cible 0,03 TH_OMM_ref cyg_v 1.021 13.5 0.03 0.835 1.97 1 large_programme
+x_cible 0,15 C1_sombre_nom cygnus 1.021 5.32 0.15 0.836 3.97 1 x_trame > 0,1
+x_cible 0,15 C1_sombre_nom w4w5 1.022 5.67 0.15 0.836 11 1 x_trame > 0,1
+x_cible 0,15 C1_sombre_nom m33 1.021 3.69 0.15 0.835 8.95 5 x_trame > 0,1
+x_cible 0,15 C1_sombre_nom cyg_v 1.021 3.76 0.15 0.836 3.86 2 large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref cygnus 1.07 3.78 0.15 0.836 1.09 1 large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref w4w5 1.021 3.78 0.15 0.836 2.7 1 large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref m33 1.021 2.78 0.15 0.835 6.19 2 large_programme, x_trame > 0,1
+x_cible 0,15 TH_OMM_ref cyg_v 1.074 2.71 0.15 0.835 2.07 1 large_programme, x_trame > 0,1
+s_stock visé (x >= 0,05) C1_sombre_nom cygnus 1 11.4 0.07 0.853 3.88 1 
+s_stock visé (x >= 0,05) C1_sombre_nom w4w5 1 12.1 0.07 0.853 10.8 1 
+s_stock visé (x >= 0,05) C1_sombre_nom n6888 0.9416 13.1 0.05 0.851 0.303 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m33 1 7.91 0.07 0.853 8.77 5 
+s_stock visé (x >= 0,05) C1_sombre_nom n891 1 7.19 0.07 0.853 10.4 24 large_programme
+s_stock visé (x >= 0,05) C1_sombre_nom virgo 1 4.81 0.07 0.853 7.88 104 large_programme
+s_stock visé (x >= 0,05) C1_sombre_nom cyg_v 1 8.06 0.07 0.853 3.78 2 large_programme
+s_stock visé (x >= 0,05) C1_sombre_nom m33_v 1 4.65 0.07 0.852 8.25 2 
+s_stock visé (x >= 0,05) C1_sombre_nom w4w5_v 1 5.41 0.07 0.853 4.3 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.007303 16.7 0.051 0.851 0.238 1 fps_depasse (cube court : porté au cube minimal)
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.007303 16.7 0.0397 0.845 0.238 1 fps_depasse (cube court : porté au cube minimal)
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.008676 13.5 0.0405 0.846 0.295 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.01551 9.41 0.05 0.85 0.58 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.03126 6.42 0.0659 0.853 1.24 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.07088 5.62 0.07 0.853 2.89 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.1673 5.36 0.07 0.853 6.91 1 
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 0.4064 5.19 0.07 0.853 8.41 2 large_programme
+s_stock visé (x >= 0,05) C1_sombre_nom m31pn 1 5.08 0.07 0.853 8.27 5 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref cygnus 1 8.09 0.07 0.853 1.01 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref w4w5 1 8.11 0.07 0.853 2.64 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref n6888 1 16.7 0.025 0.825 0.176 1 fps_depasse (cube court : porté au cube minimal)
+s_stock visé (x >= 0,05) TH_OMM_ref m33 1 5.95 0.07 0.853 6.06 2 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref n891 1 5.58 0.07 0.853 10.2 7 
+s_stock visé (x >= 0,05) TH_OMM_ref virgo 1 3.65 0.07 0.852 7.71 27 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref cyg_v 1 5.81 0.07 0.853 1.93 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m33_v 1 3.96 0.07 0.852 4.96 1 
+s_stock visé (x >= 0,05) TH_OMM_ref w4w5_v 0.9578 6.04 0.05 0.85 1.23 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.01584 16.7 0.0316 0.837 0.238 1 fps_depasse (cube court : porté au cube minimal), large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.01584 16.7 0.0268 0.829 0.238 1 fps_depasse (cube court : porté au cube minimal), large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.01584 16.7 0.0239 0.823 0.238 1 fps_depasse (cube court : porté au cube minimal), large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.01719 15.1 0.0244 0.824 0.264 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.03455 6.94 0.05 0.85 0.597 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.06939 6.27 0.0534 0.851 1.27 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.1649 4.67 0.07 0.852 3.1 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 0.4027 4.6 0.07 0.852 7.68 1 large_programme
+s_stock visé (x >= 0,05) TH_OMM_ref m31pn 1 4.55 0.07 0.852 9.55 2 large_programme
+
+## Mode EM (référence) / comptage
+C1_sombre_nom cygnus 1.764
+C1_sombre_nom w4w5 1.763
+C1_sombre_nom n6888 1.553
+C1_sombre_nom m33 1.764
+C1_sombre_nom n891 1.764
+C1_sombre_nom virgo 1.763
+C1_sombre_nom cyg_v 1.763
+C1_sombre_nom m33_v 1.764
+C1_sombre_nom w4w5_v 1.764
+TH_OMM_ref cygnus 1.764
+TH_OMM_ref w4w5 1.763
+TH_OMM_ref n6888 1
+TH_OMM_ref m33 1.764
+TH_OMM_ref n891 1.764
+TH_OMM_ref virgo 1.763
+TH_OMM_ref cyg_v 1.763
+TH_OMM_ref m33_v 1.764
+TH_OMM_ref w4w5_v 1.668

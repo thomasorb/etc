@@ -1,8 +1,10 @@
 """
 Modes d'observation FTS (branche etc-verif) : nouvelle classe et outils.
 
-Ne modifie pas `Interferometer` : `ScanningInterferometer` en hérite et
-ajoute des options, toutes neutres par défaut sauf `cameras` (2, voir B6).
+`ScanningInterferometer` hérite de `Interferometer` et ajoute des options,
+toutes neutres par défaut sauf `cameras` (2, voir B6). Le mode de balayage
+(scan_mode = 'step_scan' | 'continuous', scan_oversampling) est défini dans
+`Interferometer` et la synthèse dans `Interferogram.from_spectrum`.
 
     oversample      A2/B : synthèse de l'interférogramme sur une grille
                     spectrale suréchantillonnée (raie hors centre de bin =
@@ -33,7 +35,7 @@ import numpy as np
 import scipy.fft
 import astropy.units as u
 
-from .interferometer import Interferometer
+from .interferometer import Interferometer, ScanParams, continuous_scan_params  # noqa: F401
 from .interferogram import Interferogram, FWHM_SINC_COEFF
 from .detector import Detector, _variance
 from .common import LAMBDA_HALPHA
@@ -144,6 +146,8 @@ class ScanningInterferometer(Interferometer):
     def sampling(self):
         if self.step is None:
             return super().sampling
+        if self.scan_mode == "continuous":     # pas imposé = pas de Nyquist
+            return self._continuous_sampling(self.step)
         opd_step = self.step.to(u.cm)
         nyq = 1 / (2 * opd_step.value)
         lo, hi = (1 / b.to_value(u.cm) for b in self.bandwidth[::-1])
@@ -177,30 +181,11 @@ class ScanningInterferometer(Interferometer):
         if self.oversample == 1 and self.me_curve is None:
             return super().make_interferogram(scene, telescope, exposure_time)
         spec = self.detected_spectrum(scene, telescope, exposure_time)
-        dens_spec = self._to_sigma_density(spec)
-        order, opd_step, n, zpd = self.sampling
-        nyq = (1.0 / (2.0 * opd_step)).to_value(u.cm**-1)
-        os_ = self.oversample
-        M = n * os_
-        df = nyq / n / os_
-        f = np.arange(M) * df
-        if order % 2 == 0:
-            sigma = order * nyq + f
-        else:
-            sigma = ((order + 1) * nyq - f)[::-1]
-        dens = dens_spec.rebin_to_grid(sigma * u.cm**-1).flux.to_value(u.electron * u.cm)
-        e = np.clip(dens, 0.0, None) * df
-        m = np.broadcast_to(self._me_on(sigma), sigma.shape).astype(float)
-        if order % 2 == 1:
-            e, m = e[::-1], m[::-1]
-        a = np.concatenate((e * m, np.zeros(M)))
-        A = scipy.fft.ifft(a)
-        idx = (np.arange(n) - zpd) % (2 * M)
-        sig = e.sum() / n + os_ * 2.0 * A.real[idx]
-        return Interferogram(signal=sig * u.electron, opd_step=opd_step,
-                             zpd_index=zpd, order=order,
-                             meta={"instrument": self.name,
-                                   "texp": u.Quantity(exposure_time).to(u.s)})
+        me = self.modulation_efficiency if self.me_curve is None else self._me_on
+        return Interferogram.from_spectrum(
+            self._to_sigma_density(spec), **self._synthesis_kwargs(),
+            modulation_efficiency=me, grid_oversample=self.oversample,
+            meta={"instrument": self.name, "texp": u.Quantity(exposure_time).to(u.s)})
 
     # ------------------------------------------------------------------
     def _frame_detector(self, interf, t_step):
@@ -218,13 +203,47 @@ class ScanningInterferometer(Interferometer):
                                         self.pc_lambda_max, self.fps_max)
             info["pc_ok"] = ok
             nf = int(np.ceil(ts / ft - 1e-9))
+            # ceil() peut dépasser fps_max (ex. 0,311 s x 16,7 = 5,19 -> 6
+            # images = 19,3 im/s) : on plafonne au nombre entier d'images
+            # que la caméra peut réellement lire pendant l'échantillon.
+            nf_max = max(1, int(np.floor(ts * self.fps_max + 1e-9)))
+            if nf > nf_max:
+                nf = nf_max
+                if det.photon_counting:
+                    info["pc_ok"] = False
             det = dataclasses.replace(det, frame_time=(ts / nf) * (1 + 1e-9) * u.s)
         if self.binning_mode == "chip":
             det = ChipBinnedDetector.from_detector(det, nb2)
         nf = det.n_frames(ts * u.s)
         info.update(frames_per_step=nf, n_images=nf * self.n_steps,
                     frame_time_s=ts / nf, cadence_hz=nf / ts)
+        self._check_frames(det, info, rate * (nb2 if self.binning_mode == "chip" else 1))
         return det, info
+
+    def _check_frames(self, det, info, per_pix):
+        """Avertit quand les paramètres demandent l'impossible à la caméra :
+        cadence > fps_max, ou comptage de photons au-dessus de pc_lambda_max."""
+        if det.frame_time is None:      # CCD lu une fois par pas : rien à vérifier
+            return
+        cad = info["cadence_hz"]
+        if cad > self.fps_max * (1 + 1e-6):
+            if info["frames_per_step"] == 1:
+                why = (f"un échantillon dure {info['t_step_s']:.4g} s < 1/fps_max = "
+                       f"{1 / self.fps_max:.4g} s : balayage trop rapide pour la caméra")
+            else:
+                why = (f"{info['frames_per_step']} images par échantillon de "
+                       f"{info['t_step_s']:.4g} s (frame_policy='{self.frame_policy}')")
+            warnings.warn(f"cadence demandée {cad:.3g} im/s > fps_max = {self.fps_max:g} im/s "
+                          f"({why}).", stacklevel=3)
+        if det.photon_counting:
+            lam = per_pix * info["frame_time_s"] * det.pc_efficiency
+            info["pc_lambda_mean"] = lam
+            if lam > self.pc_lambda_max * (1 + 1e-6):
+                warnings.warn(
+                    f"comptage de photons : {lam:.3g} e-/pixel/image en moyenne > "
+                    f"pc_lambda_max = {self.pc_lambda_max:g} à {cad:.3g} im/s (plafond "
+                    f"{self.fps_max:g} im/s) : coïncidences ; réduire le flux par pixel "
+                    "ou augmenter la cadence (ROI).", stacklevel=3)
 
     def observe(self, scene, telescope, exposure_time, noise=False, rng=None):
         exposure_time = u.Quantity(exposure_time).to(u.s)

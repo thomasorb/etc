@@ -1,0 +1,124 @@
+# Catalogue de caméras pour THÉSÉE (deux caméras identiques, une par sortie).
+# Valeurs « verif: true » : tirées de mémoire ou de fiches anciennes, À VÉRIFIER
+# sur les fiches actuelles avant de conclure.
+#
+# Champs :
+#   kind        emccd | ccd | cmos
+#   nx, ny      format (pixels) ; px_um taille de pixel (µm)
+#   onchip_bin  true si le binning additionne les charges avant lecture (CCD, EMCCD)
+#   dark        e-/pixel/s à la température de travail
+#   cic         e-/pixel/trame (EMCCD) ; la part parallèle est un paramètre du calcul
+#   qe          [[lambda_nm, QE], ...] interpolé (QE absolue)
+#   em          (EMCCD) pixel_rate_hz du registre EM, t_vshift_s par ligne, fps_cap
+#   conv        vitesses du canal conventionnel : [{rate_hz, rn_e}], t_vshift_s
+#   cmos        rn_e (par pixel natif), t_read_full_s (lecture pleine trame)
+
+nuvu_hnu1024:
+  label: "Nüvü HNü 1024 (actuelle)"
+  kind: emccd
+  nx: 1024
+  ny: 1024
+  px_um: 13.0
+  onchip_bin: true
+  dark: 7.0e-5            # alpha (gamma : 0.002)
+  cic: 0.0015
+  qe: [[480, 0.90], [560, 0.90], [656, 0.90], [690, 0.90]]   # convention de l'ETC (transmission 0,35 QE comprise)
+  em: {pixel_rate_hz: 2.0e+7, t_vshift_s: 7.8e-6, fps_cap: 16.7}   # calé sur 16,7 im/s plein cadre
+  conv:
+    t_vshift_s: 7.8e-6
+    speeds: [{rate_hz: 1.0e+5, rn_e: 3.0}]                         # fiche ; autres vitesses à demander à Nüvü
+  verif: false
+
+emccd_2k_hyp:
+  label: "EMCCD 2k × 13 µm (hypothétique)"
+  kind: emccd
+  nx: 2048
+  ny: 2048
+  px_um: 13.0
+  onchip_bin: true
+  dark: 1.0e-4
+  cic: 0.0015
+  qe: [[480, 0.90], [560, 0.90], [656, 0.90], [690, 0.90]]
+  em: {pixel_rate_hz: 2.0e+7, t_vshift_s: 7.8e-6, fps_cap: 16.7}
+  conv:
+    t_vshift_s: 7.8e-6
+    speeds: [{rate_hz: 1.0e+5, rn_e: 3.0}, {rate_hz: 1.0e+6, rn_e: 6.0}]
+  verif: true
+
+andor_ixon888:
+  label: "Andor iXon Ultra 888"
+  kind: emccd
+  nx: 1024
+  ny: 1024
+  px_um: 13.0
+  onchip_bin: true
+  dark: 1.1e-4
+  cic: 0.005
+  qe: [[480, 0.93], [560, 0.95], [656, 0.88], [690, 0.85]]
+  em: {pixel_rate_hz: 3.0e+7, t_vshift_s: 0.6e-6, fps_cap: 26.0}
+  conv:
+    t_vshift_s: 0.6e-6
+    speeds: [{rate_hz: 8.0e+4, rn_e: 3.5}, {rate_hz: 1.0e+6, rn_e: 6.0}, {rate_hz: 3.0e+6, rn_e: 10.0}]
+  verif: true
+
+andor_ikonl936:
+  label: "Andor iKon-L 936 (CCD 2k, 13,5 µm)"
+  kind: ccd
+  nx: 2048
+  ny: 2048
+  px_um: 13.5
+  onchip_bin: true
+  dark: 1.0e-4
+  qe: [[480, 0.90], [560, 0.95], [656, 0.88], [690, 0.85]]
+  conv:
+    t_vshift_s: 38.0e-6
+    speeds: [{rate_hz: 5.0e+4, rn_e: 2.9}, {rate_hz: 1.0e+6, rn_e: 7.0}, {rate_hz: 3.0e+6, rn_e: 11.0}]
+  verif: true
+
+andor_marana11:
+  label: "Andor Marana 4.2B-11"
+  kind: cmos
+  nx: 2048
+  ny: 2048
+  px_um: 11.0
+  onchip_bin: false
+  dark: 0.1               # refroidi liquide ~ -45 °C (air -25 °C : ~0.3)
+  qe: [[480, 0.90], [560, 0.95], [656, 0.82], [690, 0.75]]
+  cmos: {rn_e: 1.6, t_read_full_s: 0.042}
+  verif: true
+
+teledyne_kinetix:
+  label: "Teledyne Kinetix"
+  kind: cmos
+  nx: 3200
+  ny: 3200
+  px_um: 6.5
+  onchip_bin: false
+  dark: 0.5               # refroidi à 0 °C
+  qe: [[480, 0.90], [560, 0.95], [656, 0.82], [690, 0.75]]
+  cmos: {rn_e: 1.0, t_read_full_s: 0.012}
+  verif: true
+
+fli_kepler_kl4040:
+  label: "FLI Kepler KL4040 (GSENSE4040)"
+  kind: cmos
+  nx: 4096
+  ny: 4096
+  px_um: 9.0
+  onchip_bin: false
+  dark: 0.1
+  qe: [[480, 0.70], [560, 0.74], [656, 0.60], [690, 0.55]]
+  cmos: {rn_e: 3.7, t_read_full_s: 0.1}
+  verif: true
+
+qhy600_imx455:
+  label: "QHY600 (Sony IMX455)"
+  kind: cmos
+  nx: 9576
+  ny: 6388
+  px_um: 3.76
+  onchip_bin: false
+  dark: 0.002
+  qe: [[480, 0.80], [560, 0.85], [656, 0.65], [690, 0.58]]
+  cmos: {rn_e: 1.0, t_read_full_s: 0.35}
+  verif: true

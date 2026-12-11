@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover
     _orb_fft = None
 
 
-FWHM_SINC_COEFF = 1.2067  # FWHM_sigma d'une raie sinc = 1.2067 / (2 OPD_max)
+from .constants import FWHM_SINC_COEFF, CONTINUOUS_OVERSAMPLING  # noqa: F401  (réexportés)
 
 
 # ======================================================================
@@ -256,6 +256,9 @@ class Interferogram:
         order,
         modulation_efficiency=1.0,
         meta=None,
+        scan_mode="step_scan",
+        oversampling=None,
+        grid_oversample=1,
     ):
         """Interférogramme attendu (sans bruit) d'un spectre.
 
@@ -265,31 +268,84 @@ class Interferogram:
             Axe en nombre d'onde (croissant), flux = DENSITÉ en
             électrons / cm-1 pour toute l'exposition (donc unités
             electron * cm). Lu hors bande -> 0.
-        modulation_efficiency : float
+        opd_step : Quantity[length]
+            Pas OPD effectif. Avec `oversampling` = k > 1 : pas de NYQUIST,
+            le pas réel vaut opd_step / k.
+        n_steps, zpd_index : int
+            Nombre réel d'échantillons et indice réel du ZPD.
+        modulation_efficiency : float ou callable(sigma_cm1) -> array
             Ne module que la partie interférométrique, pas le niveau DC.
+        scan_mode : 'step_scan' (défaut, comportement d'origine) ou
+            'continuous' (balayage continu : chaque échantillon est la
+            moyenne de l'interférogramme sur [x - Δ/2, x + Δ/2], Δ = pas
+            réel ; la modulation est multipliée par sinc(σ Δ)). Le mode
+            continu exige l'ordre 0.
+        oversampling : None ou k
+            Suréchantillonnage du pas de Nyquist (pas réel = opd_step / k).
+            step_scan : None ou 1 seulement. continuous : None -> 2
+            (constants.CONTINUOUS_OVERSAMPLING).
+        grid_oversample : int
+            Synthèse sur une grille spectrale grid_oversample fois plus fine
+            que les bins de la FFT (raie hors centre de bin = vrai sinc).
+            1 = comportement d'origine.
         """
-        opd_step = u.Quantity(opd_step).to(u.cm)
-        nyq = (1.0 / (2.0 * opd_step)).to(u.cm**-1)
-        df = nyq / n_steps
-        f = np.arange(n_steps) * df
-
-        if order % 2 == 0:
-            sigma = order * nyq + f
+        if scan_mode not in ("step_scan", "continuous"):
+            raise ValueError("scan_mode : 'step_scan' ou 'continuous'")
+        if scan_mode == "step_scan":
+            if oversampling not in (None, 1):
+                raise ValueError("step_scan : oversampling doit valoir None ou 1")
+            k = 1
         else:
-            sigma = ((order + 1) * nyq - f)[::-1]  # croissant
+            if order != 0:
+                raise ValueError("balayage continu : seul l'ordre 0 est possible")
+            k = CONTINUOUS_OVERSAMPLING if oversampling is None else oversampling
+            if k < 1:
+                raise ValueError("oversampling doit être >= 1")
+        opd_step = (u.Quantity(opd_step).to(u.cm) / k).to(u.cm)
+        nyq = (1.0 / (2.0 * opd_step)).to(u.cm**-1)
+        meta = dict(meta or {})
+        meta.update(scan_mode=scan_mode, oversampling=k)
 
-        dens = spectrum.rebin_to_grid(sigma).flux.to_value(u.electron * u.cm)
-        electrons = np.clip(dens, 0.0, None) * df.value  # électrons par bin
-        if order % 2 == 1:
-            electrons = electrons[::-1]  # retour à l'axe replié croissant
-
-        signal = _synthesize(electrons, zpd_index, modulation_efficiency)
+        me = modulation_efficiency
+        simple = (scan_mode == "step_scan" and grid_oversample == 1 and not callable(me))
+        if simple:  # chemin d'origine, inchangé
+            df = nyq / n_steps
+            f = np.arange(n_steps) * df
+            if order % 2 == 0:
+                sigma = order * nyq + f
+            else:
+                sigma = ((order + 1) * nyq - f)[::-1]  # croissant
+            dens = spectrum.rebin_to_grid(sigma).flux.to_value(u.electron * u.cm)
+            electrons = np.clip(dens, 0.0, None) * df.value  # électrons par bin
+            if order % 2 == 1:
+                electrons = electrons[::-1]  # retour à l'axe replié croissant
+            signal = _synthesize(electrons, zpd_index, me)
+        else:
+            os_ = int(grid_oversample)
+            M = n_steps * os_
+            df = nyq.value / M
+            f = np.arange(M) * df
+            if order % 2 == 0:
+                sigma = order * nyq.value + f
+            else:
+                sigma = ((order + 1) * nyq.value - f)[::-1]
+            dens = spectrum.rebin_to_grid(sigma * u.cm**-1).flux.to_value(u.electron * u.cm)
+            e = np.clip(dens, 0.0, None) * df
+            m = np.asarray(me(sigma) if callable(me) else me, dtype=float)
+            m = np.broadcast_to(m, sigma.shape).astype(float)
+            if scan_mode == "continuous":
+                m = m * np.sinc(sigma * opd_step.value)
+            if order % 2 == 1:
+                e, m = e[::-1], m[::-1]
+            a = scipy.fft.ifft(np.concatenate((e * m, np.zeros(M))))
+            idx = (np.arange(n_steps) - zpd_index) % (2 * M)
+            signal = e.sum() / n_steps + os_ * 2.0 * a.real[idx]
         return cls(
             signal=signal * u.electron,
             opd_step=opd_step,
             zpd_index=zpd_index,
             order=order,
-            meta=dict(meta or {}),
+            meta=meta,
         )
 
     # ------------------------------------------------------------------

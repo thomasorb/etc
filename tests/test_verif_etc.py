@@ -731,3 +731,134 @@ def test_a8_airglow_component_names():
     cont = s.components["airglow_continuum"].value[m]
     assert lines.max() > 1000 * np.median(lines)
     assert cont.max() < 2 * np.median(cont)
+
+
+# ======================================================================
+# Balayage continu (THÉSÉE / iFTS compact)
+# ======================================================================
+
+def cfts(**kw):
+    base = dict(throughput=0.35, R_halpha=2000, pixel_size=1 * u.arcsec, detector=Detector(),
+                bandwidth=(362.6 * np.cos(np.deg2rad(8)) * u.nm, 685 * u.nm),
+                order=0, zpd_fraction=0.2, scan_mode="continuous")
+    base.update(kw)
+    return Interferometer(**base)
+
+
+def test_constant_fwhm_sinc():
+    """FWHM_SINC_COEFF = 1,20671 (orb.constants)."""
+    from etc.constants import FWHM_SINC_COEFF as C
+    assert C == 1.20671 and FWHM_SINC_COEFF == C
+
+
+def test_continuous_scan_params_notebook():
+    """continuous_scan_params = sortie de compute_spice_observation_params
+    (THÉSÉE/simulation.ipynb, SN123, 3 h, R = 2000, x2)."""
+    from etc.interferometer import continuous_scan_params
+    p = continuous_scan_params(362.6, 3 * 3600, 2000, 2)
+    assert (p.step_nb_right, p.zpd_index, p.step_nb, p.nyquist_step_nb) == (8822, 2205, 11027, 5513)
+    assert p.step_nm == pytest.approx(90.65)
+    assert round(p.resolution["Halpha"]) == 2000 and round(p.resolution["OIII"]) == 2621
+    assert p.passes[1][0] == pytest.approx(10800 / 11027)
+
+
+def test_continuous_interferometer_sampling():
+    """Interferometer(scan_mode='continuous') : mêmes nombres de pas que le
+    notebook (bande décalée de cos 8° : l'ETC travaille en pas effectifs)."""
+    ins = cfts()
+    order, step, n, zpd = ins.sampling
+    assert (order, n, zpd) == (0, 11027, 2205)
+    assert step.to_value(u.nm) == pytest.approx(90.65 * np.cos(np.deg2rad(8)), rel=1e-9)
+    assert ins.oversampling == 2
+    r = ins.scan_report(3 * u.hour)
+    assert r.step_nb == 11027 and r.nyquist_step_nb == 5513
+    assert r.resolution["Halpha"] == pytest.approx(2000, rel=2e-4)  # dernier pas réel
+
+
+def test_continuous_boxcar_matches_bruteforce():
+    """Chaque échantillon = moyenne de l'interférogramme sur un pas (comme
+    binned_mean du notebook) : comparaison à une intégration numérique d'un
+    cosinus pur. Tolérance 1e-3 de l'amplitude."""
+    from etc.interferogram import Interferogram
+    n, zpd = 64, 8
+    sig0 = 24 * (2 * 26000.0) / n          # centre du bin 24 de la FFT (Nyquist réel 52000)
+    nyq_step = 1 / (2 * 26000.0) * u.cm
+    grid = np.linspace(15000, 26000, 200001) * u.cm**-1
+    dens = np.exp(-0.5 * ((grid.value - sig0) / 0.5) ** 2)
+    sp = Spectrum(wavelength=grid, flux=dens * u.electron * u.cm, native_fwhm=None)
+    a = Interferogram.from_spectrum(sp, nyq_step, n, zpd, 0, scan_mode="continuous", oversampling=2)
+    d = a.opd_step.to_value(u.cm)
+    x = (np.arange(n) - zpd) * d
+    tot = dens.sum() * (grid[1] - grid[0]).value
+    sub = np.linspace(-0.5, 0.5, 2001)
+    ref = np.array([np.mean(np.cos(2 * np.pi * sig0 * (xi + sub * d))) for xi in x])
+    mod = (a.signal.value - tot / n) / (tot / n)
+    assert np.max(np.abs(mod - ref)) < 1e-3
+    assert np.max(np.abs(mod)) == pytest.approx(np.sinc(sig0 * d), rel=1e-3)
+
+
+def test_scan_mode_validation():
+    with pytest.raises(ValueError):
+        cfts(order=8)
+    with pytest.raises(ValueError):
+        cfts(order=None)
+    with pytest.raises(ValueError):
+        fts(scan_oversampling=2)
+    assert fts(scan_oversampling=1).oversampling == 1
+
+
+def test_continuous_loses_modulation_vs_step_scan():
+    """À même échantillonnage, le continu perd sinc(σΔ) sur la raie
+    (x2 : 0,90 à Hα pour Δ = λ_min/4)."""
+    ins_c = cfts()
+    _, step, n, zpd = ins_c.sampling
+    from etc.interferogram import Interferogram
+    grid = np.linspace(14000, 28000, 140001) * u.cm**-1
+    s0 = SIGMA_HA
+    dens = np.exp(-0.5 * ((grid.value - s0) / 0.3) ** 2)
+    sp = Spectrum(wavelength=grid, flux=dens * u.electron * u.cm, native_fwhm=None)
+    ic = Interferogram.from_spectrum(sp, step * 2, n, zpd, 0, scan_mode="continuous")
+    i_s = Interferogram.from_spectrum(sp, step, n, zpd, 0)
+    pc = np.max(np.abs(ic.get_spectrum().flux.value))
+    ps = np.max(np.abs(i_s.get_spectrum().flux.value))
+    assert pc / ps == pytest.approx(np.sinc(s0 * step.to_value(u.cm)), rel=2e-3)
+
+
+# ======================================================================
+# v5 : EMCCD trame par trame, éphémérides
+# ======================================================================
+
+def test_pc_efficiency_controls():
+    """Efficacité du comptage η² x / (e^m - 1), m = η x + CIC (+ D t) :
+    0,74 ± 0,01 à x = 0,01 et 0,85 ± 0,01 à x = 0,04 (demande v5)."""
+    from etc.emccd import pc_efficiency
+    assert pc_efficiency(0.01, 0.91, 0.002, 0.0004 / 16.7) == pytest.approx(0.74, abs=0.01)
+    assert pc_efficiency(0.04, 0.91, 0.002, 0.0004 / 16.7) == pytest.approx(0.85, abs=0.01)
+
+
+def test_framed_emccd_variance():
+    """FramedEMCCD : trames non entières, fond non multiplié par η,
+    pixels natifs par pixel de calcul."""
+    from etc.emccd import FramedEMCCD
+    d = FramedEMCCD.hnu1024("pc", fps=10.0, cic=0.002, dark=0.0004, pixels_per_element=2.0)
+    T, x = 0.35, 0.05                     # 3,5 trames ; x photo-e/pixel/trame
+    N = 2.0 * 3.5
+    mu = 0.91 * x * N
+    m = 0.91 * x + 0.002 + 0.0004 / 10
+    assert d.n_frames(T * u.s) == pytest.approx(3.5)
+    assert d.variance(mu, T * u.s) == pytest.approx(N * np.expm1(m), rel=1e-12)
+
+
+def test_ephemeris_omm():
+    """Virgo (Déc. +13°) culmine à ~58° à l'OMM ; W4/W5 (Déc. +61°) reste
+    au-dessus de 30° toute la nuit en hiver ; Cygnus Loop observable en été."""
+    from astropy.coordinates import SkyCoord
+    from etc.ephemeris import Ephemeris, Site
+    eph = Ephemeris(Site.omm(), year=2031, step=30 * u.min)
+    virgo = eph.visibility(SkyCoord("12h36m50s +13d10m"), 30 * u.deg)
+    alt_max = np.degrees(np.arcsin(1 / virgo.min_airmass()))
+    assert alt_max == pytest.approx(90 - 45.455 + 13.17, abs=1.0)
+    w45 = eph.visibility(SkyCoord("2h45m +61d00m"), 30 * u.deg)
+    assert w45.t_vis_max()[0].value > 11
+    cyg = eph.visibility(SkyCoord("20h51m +30d40m"), 30 * u.deg)
+    assert {7, 8} <= set(cyg.season(2 * u.h)) and 1 not in cyg.season(2 * u.h)

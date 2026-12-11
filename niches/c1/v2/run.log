@@ -1,0 +1,67 @@
+principal cygnus  SITELLE      sombre  ORB (Calar Alto 3,5 m)   t=    2.04 h [[SII]6716+6731] CCD pas=874 
+principal cygnus  SITELLE_CFHT sombre  ORB (CFHT 3,6 m)         t=    1.96 h [[SII]6716+6731] CCD pas=874 
+principal cygnus  THESEE       OMM     globale 0,35             t=    1.01 h [[SII]6716+6731] comptage (F²=1) pas=5306 
+principal cygnus  C1_x1        OMM     nominale                 t=    7.76 h [[SII]6716+6731] comptage (F²=1) pas=5306 PC saturé (> 0,1 e-/pixel/image à fps max)
+principal cygnus  C1_x1        OMM     optimisée                t=    5.92 h [[SII]6716+6731] comptage (F²=1) pas=5306 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,60   cygnus  C1_x1        OMM     nominale                 t=   11.14 h [[SII]6716+6731] comptage (F²=1) pas=5306 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,80   cygnus  C1_x1        OMM     nominale                 t=    6.28 h [[SII]6716+6731] comptage (F²=1) pas=5306 PC saturé (> 0,1 e-/pixel/image à fps max)
+principal cygnus  C1_x1        sombre  nominale                 t=    5.19 h [[SII]6716+6731] comptage (F²=1) pas=5306 
+principal cygnus  C1_x1        sombre  optimisée                t=    3.93 h [[SII]6716+6731] comptage (F²=1) pas=5306 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,60   cygnus  C1_x1        sombre  nominale                 t=    7.44 h [[SII]6716+6731] comptage (F²=1) pas=5306 
+EM=0,80   cygnus  C1_x1        sombre  nominale                 t=    4.21 h [[SII]6716+6731] comptage (F²=1) pas=5306 
+principal w4w5    SITELLE      sombre  ORB (Calar Alto 3,5 m)   t=    2.88 h [[SII]6716+6731] CCD pas=874 
+principal w4w5    SITELLE_CFHT sombre  ORB (CFHT 3,6 m)         t=    2.72 h [[SII]6716+6731] CCD pas=874 
+principal w4w5    THESEE       OMM     globale 0,35             t=    2.52 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal w4w5    C1_x1        OMM     nominale                 t=   20.01 h [[SII]6716+6731] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+principal w4w5    C1_x1        OMM     optimisée                t=   15.24 h [[SII]6716+6731] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,60   w4w5    C1_x1        OMM     nominale                 t=   28.78 h [[SII]6716+6731] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,80   w4w5    C1_x1        OMM     nominale                 t=   16.22 h [[SII]6716+6731] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+principal w4w5    C1_x1        sombre  nominale                 t=   14.21 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal w4w5    C1_x1        sombre  optimisée                t=   10.74 h [[SII]6716+6731] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,60   w4w5    C1_x1        sombre  nominale                 t=   20.42 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,80   w4w5    C1_x1        sombre  nominale                 t=   11.52 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal n6888   SITELLE      sombre  ORB (Calar Alto 3,5 m)   t=    1.32 h [[NII]6583] CCD pas=874 
+principal n6888   SITELLE_CFHT sombre  ORB (CFHT 3,6 m)         t=    1.29 h [[NII]6583] CCD pas=874 
+principal n6888   THESEE       OMM     globale 0,35             t=    0.15 h [[NII]6583] comptage (F²=1) pas=5302 pose portée au minimum de cadence (317 s)
+principal n6888   C1_x1        OMM     nominale                 t=    0.54 h [[NII]6583] comptage (F²=1) pas=5302 
+principal n6888   C1_x1        OMM     optimisée                t=    0.42 h [[NII]6583] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,60   n6888   C1_x1        OMM     nominale                 t=    0.74 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,80   n6888   C1_x1        OMM     nominale                 t=    0.45 h [[NII]6583] comptage (F²=1) pas=5302 
+principal n6888   C1_x1        sombre  nominale                 t=    0.42 h [[NII]6583] comptage (F²=1) pas=5302 
+principal n6888   C1_x1        sombre  optimisée                t=    0.33 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,60   n6888   C1_x1        sombre  nominale                 t=    0.57 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,80   n6888   C1_x1        sombre  nominale                 t=    0.35 h [[NII]6583] comptage (F²=1) pas=5302 
+principal m33     SITELLE      sombre  ORB (Calar Alto 3,5 m)   t=    7.56 h [[SII]6716+6731] CCD pas=874 
+principal m33     SITELLE_CFHT sombre  ORB (CFHT 3,6 m)         t=    7.01 h [[SII]6716+6731] CCD pas=874 
+principal m33     THESEE       OMM     globale 0,35             t=   11.26 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal m33     C1_x1        OMM     nominale                 t=   91.01 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal m33     C1_x1        OMM     optimisée                t=   68.41 h [[SII]6716+6731] comptage (F²=1) pas=5302 PC saturé (> 0,1 e-/pixel/image à fps max)
+EM=0,60   m33     C1_x1        OMM     nominale                 t=  131.01 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,80   m33     C1_x1        OMM     nominale                 t=   73.73 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal m33     C1_x1        sombre  nominale                 t=   57.58 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal m33     C1_x1        sombre  optimisée                t=   43.14 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,60   m33     C1_x1        sombre  nominale                 t=   82.88 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,80   m33     C1_x1        sombre  nominale                 t=   46.66 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal n891    SITELLE      sombre  ORB (Calar Alto 3,5 m)   t=   33.02 h [[SII]6716+6731] CCD pas=874 
+principal n891    SITELLE_CFHT sombre  ORB (CFHT 3,6 m)         t=   30.29 h [[SII]6716+6731] CCD pas=874 
+principal n891    THESEE       OMM     globale 0,35             t=   65.74 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal n891    C1_x1        OMM     nominale                 t=  533.51 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal n891    C1_x1        OMM     optimisée                t=  400.28 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,60   n891    C1_x1        OMM     nominale                 t=  768.17 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,80   n891    C1_x1        OMM     nominale                 t=  432.17 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal n891    C1_x1        sombre  nominale                 t=  326.83 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal n891    C1_x1        sombre  optimisée                t=  245.05 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,60   n891    C1_x1        sombre  nominale                 t=  470.57 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+EM=0,80   n891    C1_x1        sombre  nominale                 t=  264.76 h [[SII]6716+6731] comptage (F²=1) pas=5302 
+principal virgo   SITELLE      sombre  ORB (Calar Alto 3,5 m)   t=  150.08 h [[NII]6583] CCD pas=874 
+principal virgo   SITELLE_CFHT sombre  ORB (CFHT 3,6 m)         t=  137.36 h [[NII]6583] CCD pas=874 
+principal virgo   THESEE       OMM     globale 0,35             t=  193.24 h [[NII]6583] comptage (F²=1) pas=5302 
+principal virgo   C1_x1        OMM     nominale                 t= 1613.75 h [[NII]6583] comptage (F²=1) pas=5302 
+principal virgo   C1_x1        OMM     optimisée                t= 1225.13 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,60   virgo   C1_x1        OMM     nominale                 t= 2323.49 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,80   virgo   C1_x1        OMM     nominale                 t= 1307.27 h [[NII]6583] comptage (F²=1) pas=5302 
+principal virgo   C1_x1        sombre  nominale                 t= 1016.54 h [[NII]6583] comptage (F²=1) pas=5302 
+principal virgo   C1_x1        sombre  optimisée                t=  771.77 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,60   virgo   C1_x1        sombre  nominale                 t= 1463.54 h [[NII]6583] comptage (F²=1) pas=5302 
+EM=0,80   virgo   C1_x1        sombre  nominale                 t=  823.52 h [[NII]6583] comptage (F²=1) pas=5302 
+-> /home/thomas/Astro/Python/etc/niches/c1/v2

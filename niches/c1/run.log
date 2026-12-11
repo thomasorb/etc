@@ -1,0 +1,43 @@
+principal                  cygnus  SITELLE t=    0.86 h (pose 0.54) [[SII]6716+6731] CCD pas=283 
+principal                  cygnus  THESEE  t=    0.63 h (pose 0.56) [[SII]6716+6731] comptage (F²=1) pas=4397 
+principal                  cygnus  C1      t=    5.57 h (pose 5.50) [[SII]6716+6731] comptage (F²=1) pas=4397 
+principal                  w4w5    SITELLE t=    1.41 h (pose 1.08) [[SII]6716+6731] CCD pas=283 
+principal                  w4w5    THESEE  t=    1.63 h (pose 1.56) [[SII]6716+6731] comptage (F²=1) pas=4394 
+principal                  w4w5    C1      t=   15.29 h (pose 15.22) [[SII]6716+6731] comptage (F²=1) pas=4394 
+principal                  n6888   SITELLE t=    0.45 h (pose 0.13) [[NII]6583] CCD pas=283 
+principal                  n6888   THESEE  t=    0.14 h (pose 0.07) [[NII]6583] comptage (F²=1) pas=4394 pose portée au minimum de cadence (263 s)
+principal                  n6888   C1      t=    0.41 h (pose 0.35) [[NII]6583] comptage (F²=1) pas=4394 
+principal                  m33     SITELLE t=    4.86 h (pose 4.54) [[SII]6716+6731] CCD pas=283 
+principal                  m33     THESEE  t=    6.42 h (pose 6.35) [[SII]6716+6731] comptage (F²=1) pas=4394 
+principal                  m33     C1      t=   61.85 h (pose 61.79) [[SII]6716+6731] comptage (F²=1) pas=4394 
+principal                  n891    SITELLE t=   25.47 h (pose 25.15) [[SII]6716+6731] CCD pas=283 
+principal                  n891    THESEE  t=   36.20 h (pose 36.13) [[SII]6716+6731] comptage (F²=1) pas=4394 
+principal                  n891    C1      t=  350.48 h (pose 350.42) [[SII]6716+6731] comptage (F²=1) pas=4394 
+principal                  virgo   SITELLE t=  121.03 h (pose 120.71) [[NII]6583] CCD pas=283 
+principal                  virgo   THESEE  t=  103.39 h (pose 103.32) [[NII]6583] comptage (F²=1) pas=4394 
+principal                  virgo   C1      t= 1001.87 h (pose 1001.81) [[NII]6583] comptage (F²=1) pas=4394 
+EM=0,60                    cygnus  C1      t=    7.99 h (pose 7.93) [[SII]6716+6731] comptage (F²=1) pas=4397 
+EM=0,60                    w4w5    C1      t=   21.98 h (pose 21.91) [[SII]6716+6731] comptage (F²=1) pas=4394 
+EM=0,60                    n6888   C1      t=    0.57 h (pose 0.50) [[NII]6583] comptage (F²=1) pas=4394 
+EM=0,60                    m33     C1      t=   89.03 h (pose 88.97) [[SII]6716+6731] comptage (F²=1) pas=4394 
+EM=0,60                    n891    C1      t=  504.62 h (pose 504.56) [[SII]6716+6731] comptage (F²=1) pas=4394 
+EM=0,60                    virgo   C1      t= 1442.41 h (pose 1442.34) [[NII]6583] comptage (F²=1) pas=4394 
+EM=0,80                    cygnus  C1      t=    4.53 h (pose 4.46) [[SII]6716+6731] comptage (F²=1) pas=4397 
+EM=0,80                    w4w5    C1      t=   12.37 h (pose 12.31) [[SII]6716+6731] comptage (F²=1) pas=4394 
+EM=0,80                    n6888   C1      t=    0.35 h (pose 0.28) [[NII]6583] comptage (F²=1) pas=4394 
+EM=0,80                    m33     C1      t=   50.12 h (pose 50.05) [[SII]6716+6731] comptage (F²=1) pas=4394 
+EM=0,80                    n891    C1      t=  283.92 h (pose 283.86) [[SII]6716+6731] comptage (F²=1) pas=4394 
+EM=0,80                    virgo   C1      t=  811.64 h (pose 811.57) [[NII]6583] comptage (F²=1) pas=4394 
+SITELLE 3,8 s/pas          cygnus  SITELLE t=    0.90 h (pose 0.54) [[SII]6716+6731] CCD pas=283 
+SITELLE 3,8 s/pas          w4w5    SITELLE t=    1.45 h (pose 1.08) [[SII]6716+6731] CCD pas=283 
+SITELLE 3,8 s/pas          n6888   SITELLE t=    0.49 h (pose 0.13) [[NII]6583] CCD pas=283 
+SITELLE 3,8 s/pas          m33     SITELLE t=    4.91 h (pose 4.54) [[SII]6716+6731] CCD pas=283 
+SITELLE 3,8 s/pas          n891    SITELLE t=   25.52 h (pose 25.15) [[SII]6716+6731] CCD pas=283 
+SITELLE 3,8 s/pas          virgo   SITELLE t=  121.08 h (pose 120.71) [[NII]6583] CCD pas=283 
+SITELLE réglages ETC CFHT  cygnus  SITELLE t=    1.88 h (pose 0.82) [[SII]6716+6731] CCD pas=874 
+SITELLE réglages ETC CFHT  w4w5    SITELLE t=    2.58 h (pose 1.52) [[SII]6716+6731] CCD pas=874 
+SITELLE réglages ETC CFHT  n6888   SITELLE t=    1.27 h (pose 0.21) [[NII]6583] CCD pas=874 
+SITELLE réglages ETC CFHT  m33     SITELLE t=    6.50 h (pose 5.44) [[SII]6716+6731] CCD pas=874 
+SITELLE réglages ETC CFHT  n891    SITELLE t=   27.80 h (pose 26.73) [[SII]6716+6731] CCD pas=874 
+SITELLE réglages ETC CFHT  virgo   SITELLE t=  125.75 h (pose 124.69) [[NII]6583] CCD pas=874 
+-> /home/thomas/Astro/Python/etc/niches/c1

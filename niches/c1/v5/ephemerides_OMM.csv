@@ -1,0 +1,29 @@
+cible,ad_dec,cas_lune,hauteur_min_deg,T_vis_max_h,date_T_vis_max,saison_2h,heures_observables_an,nuits_avec_2h,masse_air_min
+Cygnus Loop,20h51m00s +30d40m00s,A,30,6.9167,2031-08-28,"mai, juin, juil., août, sept., oct., nov., déc.",1083.8,224,1.0337
+Cygnus Loop,20h51m00s +30d40m00s,A,40,6.25,2031-08-18,"juin, juil., août, sept., oct., nov.",864.17,185,1.0337
+Cygnus Loop,20h51m00s +30d40m00s,B,30,6.6667,2031-08-23,"mai, juin, juil., août, sept., oct., nov., déc.",645.42,138,1.0337
+Cygnus Loop,20h51m00s +30d40m00s,B,40,6.25,2031-08-18,"juin, juil., août, sept., oct., nov.",522.92,108,1.0337
+W4/W5,2h45m00s +61d00m00s,A,30,11.5,2031-11-29,"janv., févr., mars, juil., août, sept., oct., nov., déc.",1946.2,257,1.0386
+W4/W5,2h45m00s +61d00m00s,A,40,10.917,2031-11-10,"janv., févr., août, sept., oct., nov., déc.",1559.1,223,1.0386
+W4/W5,2h45m00s +61d00m00s,B,30,11.25,2031-11-19,"janv., févr., juil., août, sept., oct., nov., déc.",1094,166,1.0386
+W4/W5,2h45m00s +61d00m00s,B,40,10.917,2031-11-10,"janv., févr., août, sept., oct., nov., déc.",876.75,133,1.0386
+NGC 6888,20h12m07s +38d21m00s,A,30,6.8333,2031-08-26,"avr., mai, juin, juil., août, sept., oct., nov., déc.",1179,262,1.0075
+NGC 6888,20h12m07s +38d21m00s,A,40,6.0833,2031-08-15,"mai, juin, juil., août, sept., oct., nov.",928.5,210,1.0075
+NGC 6888,20h12m07s +38d21m00s,B,30,6.6667,2031-08-23,"avr., mai, juin, juil., août, sept., oct., nov.",703.58,151,1.0075
+NGC 6888,20h12m07s +38d21m00s,B,40,6.0833,2031-08-15,"mai, juin, juil., août, sept., oct., nov.",561.42,119,1.0075
+M33,1h33m51s +30d39m00s,A,30,10.083,2031-10-20,"janv., août, sept., oct., nov., déc.",1361.1,205,1.0336
+M33,1h33m51s +30d39m00s,A,40,8.3333,2031-10-09,"janv., août, sept., oct., nov., déc.",1120,185,1.0336
+M33,1h33m51s +30d39m00s,B,30,10.083,2031-10-20,"août, sept., oct., nov., déc.",752.75,116,1.0336
+M33,1h33m51s +30d39m00s,B,40,8.3333,2031-10-09,"août, sept., oct., nov., déc.",621.83,104,1.0336
+NGC 891,2h22m33s +42d21m00s,A,30,10.75,2031-11-05,"janv., févr., août, sept., oct., nov., déc.",1565.8,224,1.0013
+NGC 891,2h22m33s +42d21m00s,A,40,9.5833,2031-10-27,"janv., févr., août, sept., oct., nov., déc.",1296.4,200,1.0013
+NGC 891,2h22m33s +42d21m00s,B,30,10.75,2031-11-07,"janv., févr., août, sept., oct., nov., déc.",865.42,132,1.0013
+NGC 891,2h22m33s +42d21m00s,B,40,9.5833,2031-11-07,"janv., août, sept., oct., nov., déc.",716.33,117,1.0013
+Virgo (NGC 4569),12h36m50s +13d10m00s,A,30,7.9167,2031-03-29,"janv., févr., mars, avr., mai, déc.",986.17,177,1.1852
+Virgo (NGC 4569),12h36m50s +13d10m00s,A,40,6,2031-02-28,"janv., févr., mars, avr., mai",755.42,153,1.1852
+Virgo (NGC 4569),12h36m50s +13d10m00s,B,30,7.9167,2031-03-29,"janv., févr., mars, avr., mai",547.42,103,1.1852
+Virgo (NGC 4569),12h36m50s +13d10m00s,B,40,6,2031-03-17,"janv., févr., mars, avr.",422.17,84,1.1852
+M31 (halo),0h42m44s +41d16m00s,A,30,9.9167,2031-10-17,"janv., juil., août, sept., oct., nov., déc.",1469,220,1.0025
+M31 (halo),0h42m44s +41d16m00s,A,40,9.3333,2031-10-06,"janv., août, sept., oct., nov., déc.",1231,196,1.0025
+M31 (halo),0h42m44s +41d16m00s,B,30,9.9167,2031-10-17,"janv., juil., août, sept., oct., nov., déc.",839.25,132,1.0025
+M31 (halo),0h42m44s +41d16m00s,B,40,9.1667,2031-10-08,"janv., août, sept., oct., nov., déc.",700.25,119,1.0025
