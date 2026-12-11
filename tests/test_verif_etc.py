@@ -18,7 +18,7 @@ import astropy.units as u
 from astropy.constants import h, c
 
 from etc.spectrum import Spectrum
-from etc.interferometer import Interferometer
+from etc.fts import Interferometer
 from etc.interferogram import FWHM_SINC_COEFF, fts_sampling
 from etc.telescope import Telescope
 from etc.detector import Detector
@@ -152,7 +152,7 @@ def test_a5_orbs_fold_order_and_step():
 def test_a5_mpd_convention():
     """Convention de R : l'ETC fixe MPD = 1,2067 R / (2 σ) (R = λ / FWHM du
     sinc), ORBS (énoncé) MPD = R / (2 σ). Rapport attendu 1,2067 ± 0,1 %.
-    Source : interferometer.Interferometer.opd_max ; énoncé A5 (1,64 mm)."""
+    Source : fts.Interferometer.opd_max ; énoncé A5 (1,64 mm)."""
     ins = fts(R_halpha=5000)
     mpd_orbs = 5000 / (2 * SIGMA_HA) * u.cm
     assert (ins.opd_max / mpd_orbs).decompose().value == pytest.approx(
@@ -396,7 +396,7 @@ def test_a5_cfht_curve_normalisation():
 # ======================================================================
 
 def sfts(**kw):
-    from etc.fts_modes import ScanningInterferometer
+    from etc.fts import ScanningInterferometer
     base = dict(throughput=0.35, R_halpha=5000, bandwidth=SN3, pixel_size=1 * u.arcsec,
                 detector=Detector(), order=None, zpd_fraction=0.0, cameras=2)
     base.update(kw)
@@ -456,7 +456,7 @@ def test_a3_coherence_envelope():
 def test_a4_resolution_scales_as_one_over_lambda():
     """R(λ) = R(Hα) λ_Hα / λ dans un cube (Δσ constant). Tolérance 1 %.
     Source : énoncé A4."""
-    from etc.fts_modes import resolution_table
+    from etc.fts import resolution_table
     ins = sfts(R_halpha=3500, order=0, bandwidth=(3700 * u.AA, 6760 * u.AA), zpd_fraction=0.2)
     lines = {"Ha": 6562.8, "NII": 6583.45, "SII": 6716.44, "Hb": 4861.33,
              "OIII": 5006.84, "OII": 3727.4}
@@ -492,7 +492,7 @@ def test_a7_chip_vs_software_binning():
     """Binning sur la puce (option) : une lecture et un CIC par superpixel ;
     obscurité de tous les pixels. Binning logiciel (défaut) : par pixel.
     Source : définition, énoncé A7."""
-    from etc.fts_modes import ChipBinnedDetector
+    from etc.fts import ChipBinnedDetector
     from etc.detectors import emccd
     em = emccd("em")
     chip = ChipBinnedDetector.from_detector(em, 16)
@@ -678,7 +678,7 @@ def test_b3_sitelle_imposed_step():
 def test_b4_optimal_frame_time():
     """B4 : cadence minimale qui respecte l'échantillonnage et <= 0,1
     e-/pixel/image en comptage de photons."""
-    from etc.fts_modes import optimal_frame_time
+    from etc.fts import optimal_frame_time
     assert optimal_frame_time(0.01, 5.0, True) == (5.0, True)           # 0,05 e-/image
     ft, ok = optimal_frame_time(1.0, 5.0, True)
     assert ft == pytest.approx(0.1) and ok                               # 0,1 e-/image
@@ -761,7 +761,7 @@ def test_constant_fwhm_sinc():
 def test_continuous_scan_params_notebook():
     """continuous_scan_params = sortie de compute_spice_observation_params
     (THÉSÉE/simulation.ipynb, SN123, 3 h, R = 2000, x2)."""
-    from etc.interferometer import continuous_scan_params
+    from etc.fts import continuous_scan_params
     p = continuous_scan_params(362.6, 3 * 3600, 2000, 2)
     assert (p.step_nb_right, p.zpd_index, p.step_nb, p.nyquist_step_nb) == (8822, 2205, 11027, 5513)
     assert p.step_nm == pytest.approx(90.65)

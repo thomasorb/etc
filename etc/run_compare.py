@@ -6,7 +6,7 @@ from etc.sky import SkySpectrum
 from etc.emission import EmissionLineSpectrum
 from etc.telescope import Telescope
 from etc.spectrograph import Spectrograph
-from etc.interferometer import Interferometer
+from etc.fts import Interferometer
 from etc.detector import Detector
 from etc.snr import compare_snr, monte_carlo_snr
 

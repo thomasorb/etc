@@ -22,7 +22,7 @@ from etc.sky import SkySpectrum
 from etc.emission import EmissionLineSpectrum
 from etc.telescope import Telescope
 from etc.spectrograph import Spectrograph
-from etc.interferometer import Interferometer
+from etc.fts import Interferometer
 from etc.detector import Detector
 from etc.snr import line_snr_diff
 from etc.common import crop_to_bandwidth

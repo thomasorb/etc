@@ -3,7 +3,7 @@ import astropy.units as u
 import pytest
 from etc.spectrograph import Spectrograph
 
-from etc.interferometer import Interferometer
+from etc.fts import Interferometer
 from etc.filter import H_ALPHA
 
 

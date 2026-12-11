@@ -8,7 +8,7 @@ import numpy as np
 import astropy.units as u
 import pytest
 
-from etc.fts_modes import ScanningInterferometer
+from etc.fts import ScanningInterferometer
 from etc.telescope import Telescope
 from etc.spectrum import Spectrum
 from etc import detectors

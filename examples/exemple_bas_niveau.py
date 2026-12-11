@@ -7,7 +7,7 @@ from etc.skies import sky
 from etc.emission import EmissionLineSpectrum
 from etc.telescope import Telescope
 from etc.detector import Detector
-from etc.fts_modes import ScanningInterferometer
+from etc.fts import ScanningInterferometer
 from etc.snr import line_snr_fit
 
 warnings.simplefilter("ignore")

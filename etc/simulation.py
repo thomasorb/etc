@@ -37,7 +37,7 @@ import astropy.units as u
 from .common import crop_to_bandwidth
 from .detector import Detector
 from .emission import EmissionLineSpectrum
-from .fts_modes import ScanningInterferometer, r_halpha_for
+from .fts import ScanningInterferometer, r_halpha_for
 from .sky import SkySpectrum
 from .snr import line_snr_fit
 from .spectrum import Spectrum

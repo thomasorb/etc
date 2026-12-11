@@ -113,7 +113,7 @@ from etc.skies import sky
 from etc.emission import EmissionLineSpectrum
 from etc.telescope import Telescope
 from etc.detector import Detector
-from etc.fts_modes import ScanningInterferometer
+from etc.fts import ScanningInterferometer
 from etc.snr import line_snr_fit
 
 band = (6465 * u.AA, 6862 * u.AA)
@@ -167,16 +167,16 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 | `Detector.hnu1024(model="alpha"/"gamma", gain, photon_counting, fps)` | Nüvü HNü 1024 (fiche) : 16,7 im/s plein cadre, CIC 0,0015, obscurité selon le modèle. |
 | `emccd.FramedEMCCD.hnu1024(mode, fps, cic, dark, eta, pixels_per_element)` | Variante du plan v5 (CIC 0,002, obscurité 4e-4) ; `pc_efficiency(x, …)`, `coincidence_factor(m)`. |
 | `detectors.ccd()`, `emccd(mode)`, `qcmos()`, `make(nom)` | Bibliothèque rapide. |
-| `fts_modes.ChipBinnedDetector.from_detector(det, n²)` | Binning sur la puce : une lecture et un CIC par super-pixel. On l'obtient aussi avec `binning_mode="chip"` dans `ScanningInterferometer`. |
+| `fts.ChipBinnedDetector.from_detector(det, n²)` | Binning sur la puce : une lecture et un CIC par super-pixel. On l'obtient aussi avec `binning_mode="chip"` dans `ScanningInterferometer`. |
 
 ### Instruments : `etc.interferometer`, `etc.fts_modes`, `etc.spectrograph`
 
-`ScanningInterferometer` (dans `fts_modes`, hérite d'`Interferometer`) est la classe à utiliser pour un FTS :
+`ScanningInterferometer` (dans `fts`, hérite d'`Interferometer`) est la classe à utiliser pour un FTS :
 
 | Paramètre | Sens |
 |---|---|
 | `throughput`, `modulation_efficiency` ou `me_curve` | Transmission globale (QE comprise) et EM ; `me_curve` = EM(λ) (callable ou `(λ_nm, EM)`). |
-| `R_halpha`, `bandwidth`, `order`, `step` | R = λ/FWHM du sinc à Hα. L'ordre et le pas sont déduits de la bande, sauf si on les impose (SITELLE SN3 : ordre 8, 2943 nm). `fts_modes.r_halpha_for(R, λ_ref)` convertit une résolution donnée à une autre longueur d'onde. |
+| `R_halpha`, `bandwidth`, `order`, `step` | R = λ/FWHM du sinc à Hα. L'ordre et le pas sont déduits de la bande, sauf si on les impose (SITELLE SN3 : ordre 8, 2943 nm). `fts.r_halpha_for(R, λ_ref)` convertit une résolution donnée à une autre longueur d'onde. |
 | `pixel_size`, `binning`, `binning_mode` | Pixel de l'élément et binning n×n, `"software"` (défaut) ou `"chip"`. |
 | `zpd_fraction`, `nyquist_margin` | Part de l'interférogramme avant le ZPD (0,2 dans le plan). |
 | `scan_mode`, `scan_oversampling` | `"step_scan"` ou `"continuous"`. En continu, chaque échantillon intègre une plage d'OPD de la taille du pas (modulation × sinc(σΔ)). Le suréchantillonnage réduit ce mélange. |
@@ -188,7 +188,7 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 Méthodes : `n_steps`, `sampling` (ordre, pas, n, ZPD), `fwhm_at(λ)`, `exposure_per_step(T)`,
 `detected_spectrum(scene, tel, T)` (e⁻ détectés par bin), `make_interferogram(...)` (`Interferogram`),
 `observe(scene, tel, T, noise=False)` (spectre reconstruit en e⁻ par bin, `meta["noise"]` et `meta["frames"]`),
-`plan(T)` et `scan_report(T)` (récapitulatif de l'échantillonnage). `fts_modes.resolution_table(ins, {nom: λ})`
+`plan(T)` et `scan_report(T)` (récapitulatif de l'échantillonnage). `fts.resolution_table(ins, {nom: λ})`
 donne R pour chaque raie.
 
 `Interferogram` (`etc.interferogram`) : `from_spectrum(...)`, `with_noise_model(det, t_pas, n_pixels)`,
