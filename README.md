@@ -8,7 +8,7 @@ spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paque
 etc/                    bibliothèque (point d'entrée : simulation.py, voir « Simulation »)
   data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle)
   data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, bibliothèque stellaire
-examples/               exemple_simulation.py (Simulation), exemple_bas_niveau.py (API des classes)
+examples/               exemple_simulation.py (Simulation), courbes_throughput.py, exemple_bas_niveau.py (API des classes)
 tools/                  import des courbes ORB, construction de la bibliothèque stellaire
 tests/                  pytest (test_verif_etc.py = vérification complète, test_simulation.py, test_cadence.py…)
 pyproject.toml          paquet installable (pip install -e .)
@@ -109,7 +109,7 @@ Région HII (Hα = 1e-15 erg/s/cm²/arcsec²) vue par THÉSÉE en balayage conti
 
 ```python
 import astropy.units as u
-from etc.skies import sky
+from etc.sky import preset
 from etc.emission import EmissionLineSpectrum
 from etc.telescope import Telescope
 from etc.detector import Detector
@@ -117,7 +117,7 @@ from etc.fts import ScanningInterferometer
 from etc.snr import line_snr_fit
 
 band = (6465 * u.AA, 6862 * u.AA)
-ciel = sky("paranal", "dark", crop=band)                 # erg/s/cm²/Å/arcsec²
+ciel = preset("paranal", "dark", crop=band)                 # erg/s/cm²/Å/arcsec²
 sb = 1e-15 * u.erg / u.s / u.cm**2 / u.arcsec**2
 scene = ciel + EmissionLineSpectrum.hii_region(ciel.wavelength, sb)
 tel = Telescope(collecting_area=1.5884 * u.m**2)       # OMM 1,6 m, obscuration 21 % (manuel OMM 1997)
@@ -145,31 +145,31 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 
 ## API
 
-### Spectres : `etc.spectrum`, `etc.emission`, `etc.sky`, `etc.skies`, `etc.stellar`
+### Spectres : `etc.spectrum`, `etc.emission`, `etc.sky`, `etc.stellar`
 
 | Objet | Rôle |
 |---|---|
 | `Spectrum(wavelength, flux, native_fwhm=None, meta={})` | Spectre 1D. `+` entre spectres de même grille ; `crop`, `rebin_to_grid`, `sample`, `to_photons`, `to_wavenumber`, `convolve_constant_fwhm`, `plot`. `_clone(flux=…)` pour une copie modifiée. |
 | `EmissionLineSpectrum.from_lines(λ, [(λ0, flux_intégré), …], sigma_velocity=20 km/s)` | Raies gaussiennes, flux en erg/s/cm²/arcsec². Gabarits prêts : `hii_region`, `planetary_nebula`, `supernova_remnant`, `agn_nlr`. |
-| `SkySpectrum.dark()`, `.grey()`, `.bright()` | ESO SkyCalc Paranal (masse d'air 1). `components["airglow_lines"]` sépare les raies OH du continu ; `to_energy_flux()`. |
-| `skies.sky(site, moon, crop)` | Ciel prêt à l'emploi. **Attention :** `site="omm"` = Paranal ×2,51 partout (−1 mag), raies OH comprises et sans extinction. Ce n'est pas le ciel « OMM référence » du plan de recherche (voir plus bas). |
+| `SkySpectrum.dark()`, `.grey()` | ESO SkyCalc Paranal (masse d'air 1). `components["airglow_lines"]` sépare les raies OH du continu ; `to_energy_flux()`. |
+| `sky.preset(nom, moon=None, crop=None)`, `sky.build(base, continuum_scale, lines_scale, crop)` | Ciel prêt à l'emploi (erg/s/cm²/Å/arcsec²). `sky.PRESETS` est la seule table de ciels, partagée avec `Simulation(sky=nom)` : `omm_reference`, `omm_zenith`, `maunakea_dark`, `paranal_dark` (continu rouge/bleu, raies OH inchangées) et `paranal`, `mauna_kea`, `calar_alto`, `omm` (décalage gris, hypothèses ; `meta["hypothese_ciel"]`). **Attention :** `"omm"` = Paranal ×2,51 partout (−1 mag), raies OH comprises. Ce n'est pas le ciel « OMM référence » du plan. |
 | `StellarSpectrum.old_population()`, `.young_population()`… | Continus stellaires (FSPS) ; `scale_to_surface_brightness`, `scale_to_abmag`… |
 | `common.crop_to_bandwidth(spec, (λmin, λmax))` | Coupe un spectre à une bande. |
 | `filter.Filter(center, width, edge, peak_transmission)` | Filtre trapézoïdal analytique ; `apply`, `crop`. |
 | `sitelle.transmission(filtre, λ)`, `apply_transmission(spec, t)`, `modulation_efficiency(λ)`, `atmosphere(λ, X)` | Courbes réelles de SITELLE importées d'ORB. `apply_transmission` sert aussi pour n'importe quelle courbe t(λ), par exemple le vrai filtre SN2+SN3 de THÉSÉE. Options `include_atmosphere`, `include_telescope`, `cameras` ; `plot=True` (+ `include_me=True`, `ax=`) trace chaque courbe et le total et renvoie un dict {nom: courbe, "total": t}, pratique dans Jupyter. |
 
-### Télescope et détecteurs : `etc.telescope`, `etc.detector`, `etc.emccd`, `etc.detectors`, `etc.fts_modes`
+### Télescope et détecteurs : `etc.telescope`, `etc.detector`
 
 | Objet | Rôle |
 |---|---|
 | `Telescope(collecting_area, throughput=1)` | Surface collectrice. La transmission de l'instrument se met dans l'instrument. |
 | `Detector(bias_noise, dark_current, cic, frame_time, emccd_gain, photon_counting, pc_efficiency=0.91)` | Modèle commun. CCD : `emccd_gain=None`, var = signal + fond + n·RN². EMCCD : F² = 2, `bias_noise` = bruit **en sortie** (divisé par le gain). Comptage : var = N(e^λ − 1), sans RN ni F². `frame_time=None` = une lecture par pose ou par pas. |
 | `Detector.hnu1024(model="alpha"/"gamma", gain, photon_counting, fps)` | Nüvü HNü 1024 (fiche) : 16,7 im/s plein cadre, CIC 0,0015, obscurité selon le modèle. |
-| `emccd.FramedEMCCD.hnu1024(mode, fps, cic, dark, eta, pixels_per_element)` | Variante du plan v5 (CIC 0,002, obscurité 4e-4) ; `pc_efficiency(x, …)`, `coincidence_factor(m)`. |
-| `detectors.ccd()`, `emccd(mode)`, `qcmos()`, `make(nom)` | Bibliothèque rapide. |
+| `Detector.ccd(read_noise, dark)`, `Detector.emccd(mode, model)`, `Detector.qcmos()` | Préréglages rapides (CCD 3,5 e⁻ ; HNü 1024 en `"em"` ou `"pc"` ; qCMOS 0,27 e⁻, à vérifier). |
+| `detector.FramedEMCCD.hnu1024(mode, fps, cic, dark, eta, pixels_per_element)` | EMCCD trame par trame du plan v5 (trames non entières, fond non multiplié par η, pixels natifs par élément ; CIC 0,002, obscurité 4e-4) ; `pc_efficiency(x, …)`, `coincidence_factor(m)`. |
 | `fts.ChipBinnedDetector.from_detector(det, n²)` | Binning sur la puce : une lecture et un CIC par super-pixel. On l'obtient aussi avec `binning_mode="chip"` dans `ScanningInterferometer`. |
 
-### Instruments : `etc.interferometer`, `etc.fts_modes`, `etc.spectrograph`
+### Instruments : `etc.fts`, `etc.spectrograph`
 
 `ScanningInterferometer` (dans `fts`, hérite d'`Interferometer`) est la classe à utiliser pour un FTS :
 
@@ -222,7 +222,7 @@ et `best_window_airmass(t_cube)`.
   ([O III]4959 tombe sur Hα, Hβ près de [S II]6731). L'ETC ne modélise que le bruit de ce flux, pas ces raies
   fantômes.
 - **Ciel :** pour comparer au plan de recherche, il faut prendre le ciel « OMM référence » (v5), et non
-  `skies.sky("omm")`.
+  `sky.preset("omm")`.
 - **Comptage de photons :** il faut garder λ ≤ 0,1 e⁻/px/image (`pc_lambda_max`). Sinon, réduire le flux par pixel
   ou utiliser une ROI pour monter la cadence.
 
