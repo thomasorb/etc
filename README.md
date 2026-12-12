@@ -54,7 +54,7 @@ sim.set(sky="omm_zenith", seed=1).run()                # modifie la même simula
 |---|---|
 | `thesee` | OMM, SN2+SN3 (vrai filtre double), continu ×4, Nüvü en comptage, R(Hα)=3500, ciel « OMM référence » |
 | `thesee_stepscan` | même instrument en step-scan SN3 (ordre 8), CCD 100 kHz, 10,49 s par pas |
-| `thesee_cmos` | THÉSÉE avec une CMOS (Marana : 1,6 e⁻, 0,3 e⁻/px/s, pixel 0,305″) en step-scan replié (ordre le plus haut que la bande permet), filtre étroit 646,5–686,2 nm, une lecture et 1 s de stabilisation par pas |
+| `thesee_cmos` | THÉSÉE avec une CMOS (Marana : 1,6 e⁻, 0,3 e⁻/px/s, pixel 0,305″) en step-scan replié (ordre le plus haut que la bande permet), filtre étroit 646,5–686,2 nm, une lecture et 5 s de frais par pas |
 | `sitelle` | CFHT, SN3 (courbes ORB), step-scan, 4,1 s par pas, CCD |
 | `lvm` | spectrographe IFU à fibres (LVM, Paranal, 16 cm) : 3 canaux R = 2700/4000/4600, fibres de 35,3″, poses de 900 s |
 
@@ -233,11 +233,14 @@ on peut prendre `Site.maunakea()`, `Site.paranal()`, `Site.at(lat, lon, alt)` ou
 se donnent par nom, par coordonnées ou par `SkyCoord`.
 
 ```python
-from etc.ephemeris import Ephemeris, Site, MoonConstraint, plot_night
+from etc.ephemeris import Ephemeris, Site, MoonConstraint, plot_night, plot_airmass_night
 eph = Ephemeris(year=2027)                                   # OMM
 eph.plan(["M31", "NGC 891", ("W4", "2h45m +61d")], t_block=3 * u.h, moon=MoonConstraint())
 eph.visibility("NGC 891").plot_map()
 plot_night(["M31", "M33"], "2027-10-15", site=Site.maunakea())
+plot_airmass_night(["M1", "M31"], "2027-10-15", max_airmass=1.3)       # masse d'air pendant une nuit
+eph.plot_airmass_year(["M1", "M31"], max_airmass=1.3)                  # masse d'air sur l'année
+eph.airmass_table(["M1", "M31"], max_airmass=1.3)                      # masse d'air moyenne, cible × mois
 ```
 
 ## Pièges connus

@@ -53,10 +53,13 @@ et le temps sidéral. Une « nuit » porte la date locale du soir. `year=None` p
 
 | Méthode | Résultat |
 |---|---|
-| `eph.visibility(cible, min_alt=30°, moon=None)` | objet `Visibility` (ci-dessous) |
+| `eph.visibility(cible, min_alt=30°, moon=None, max_airmass=None)` | objet `Visibility` (ci-dessous) ; `max_airmass=1.3` impose X ≤ 1,3 (remplace `min_alt` s'il est plus contraignant), comme dans `plan` et `monthly_table` |
 | `eph.plan(cibles, t_block=3 h, min_alt=30°, moon=None, min_hours=None, frac=0.5)` | `astropy.table.Table`, une ligne par cible (voir ci-dessous) |
 | `eph.monthly_table(cibles, min_alt, moon, stat="median")` | `Table` cible × mois : heures observables par nuit (médiane, `"max"` ou `"mean"`) |
-| `eph.plot_night(cibles, date)` | `plot_night` sur le site de l'éphéméride |
+| `eph.plot_night(cibles, date)`, `eph.plot_airmass_night(cibles, date)` | figures d'une nuit sur le site de l'éphéméride |
+| `eph.airmass_year(cibles, max_airmass=None, min_alt=0°, moon=None)` | dict : `dates` (une par nuit) et, par cible, `min` (masse d'air minimale de la nuit), `mean` (moyenne des instants observables, NaN si aucun) et `hours` |
+| `eph.airmass_table(cibles, max_airmass=1.3, moon=None)` | `Table` cible × mois : masse d'air moyenne des heures observables, plus `année` (pondérée par les heures) et `h_par_an` |
+| `eph.plot_airmass_year(cibles, max_airmass=1.3, moon=None, show_min=True)` | masse d'air nuit par nuit sur l'année : moyenne des heures observables (trait plein), minimum de la nuit (pointillé) |
 | `eph.dark_hours_per_year`, `eph.moon_alt`, `eph.moon_illumination`, `eph.times` | grandeurs brutes, une valeur par instant de nuit |
 
 **Colonnes de `plan`** :
@@ -67,7 +70,9 @@ et le temps sidéral. Une « nuit » porte la date locale du soir. `year=None` p
 - `bloc_max_h` et `nuit_bloc_max` : plus long bloc contigu de l'année et sa date ;
 - `nuits_bloc_<t>h` : nombre de nuits où un bloc de `t_block` tient ;
 - `saison` : mois où au moins `frac` des nuits offrent un bloc ≥ `min_hours` (`t_block` par défaut) ;
-- `masse_air_bloc` : masse d'air moyenne du meilleur bloc de `t_block`, en médiane sur les nuits où il tient.
+- `masse_air_bloc` : masse d'air moyenne du meilleur bloc de `t_block`, en médiane sur les nuits où il tient ;
+- `masse_air_moy` : masse d'air moyenne de tous les instants observables de l'année ;
+- `masse_air_min` : masse d'air la plus basse atteinte pendant les instants observables.
 
 Les paramètres sont dans `tab.meta`. Pour l'exporter : `tab.write("plan.csv")` ou `tab.to_pandas()`.
 
@@ -80,7 +85,7 @@ Les paramètres sont dans `tab.meta`. Pour l'exporter : `tab.write("plan.csv")` 
 | `hours_per_year()` | somme de tous les instants valides |
 | `season(min_hours=2 h, frac=0.5)`, `Visibility.season_label(mois)` | mois favorables, et leur libellé |
 | `monthly()` | {mois : (nuits, médiane h/nuit, max h/nuit)} |
-| `best_window_airmass(t)`, `min_airmass()`, `max_altitude()` | masse d'air et altitude |
+| `best_window_airmass(t)`, `min_airmass()`, `mean_airmass()`, `max_altitude()` | masse d'air et altitude |
 | `hours`, `dates` | plus long bloc de chaque nuit et date de chaque nuit |
 | `plot_map(ax=None)` | carte annuelle : date × heure locale, couleur = altitude quand la cible est observable, gris = nuit sans la cible |
 | `plot_hours(t_block=None, ax=None)` | heures observables par nuit sur l'année, sur fond de durée de la nuit |
@@ -100,6 +105,22 @@ Les paramètres sont dans `tab.meta`. Pour l'exporter : `tab.write("plan.csv")` 
 - `sun_alt`, `moon_alt` ;
 - `moon_illumination` ;
 - `targets` : {nom : altitude}.
+
+## Masse d'air d'une nuit : `plot_airmass_night(cibles, date, site=None, max_airmass=1.3)`, `airmass_night(...)`
+
+`airmass_night` renvoie `night_track` avec en plus `airmass` = {cible : X (sec z, ∞ sous l'horizon)}.
+`plot_airmass_night` trace la masse d'air de chaque cible en fonction de l'heure locale (axe inversé), avec les
+crépuscules et l'altitude de la Lune sur l'axe de droite. Le trait est épais pendant la nuit astronomique quand
+X ≤ `max_airmass`, et la légende donne ces heures et leur masse d'air moyenne. `alt_from_airmass(X)` et
+`airmass_from_alt(alt)` convertissent l'une en l'autre.
+
+```python
+from etc.ephemeris import Ephemeris, MoonConstraint, plot_airmass_night
+plot_airmass_night(["M1", "M31", "Cygnus Loop"], "2027-10-15", max_airmass=1.3)
+eph = Ephemeris(year=2027)
+eph.plot_airmass_year(["M1", "M31"], max_airmass=1.3, moon=MoonConstraint())
+eph.airmass_table(["M1", "M31"], max_airmass=1.3)
+```
 
 ## Conventions et précision
 

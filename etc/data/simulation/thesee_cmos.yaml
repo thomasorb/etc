@@ -4,7 +4,7 @@
 # ~29 000 échantillons en 3 h) ce bruit domine ; en step-scan avec un filtre étroit, l'ETC choisit
 # l'ordre de repliement le plus élevé et il ne reste que ~100 à 600 pas.
 # Valeurs par défaut : Andor Marana 4.2B-11 (2048², 11 µm = 0,305″, bruit médian 1,6 e⁻, obscurité
-# 0,3 e⁻/px/s à −45 °C, refroidissement liquide ; fiche Andor). Stabilisation par pas : 1 s (À MESURER).
+# 0,3 e⁻/px/s à −45 °C, refroidissement liquide ; fiche Andor). Frais par pas : 5 s au minimum (T. Martin ; SITELLE ~4 s).
 base: thesee
 instrument:
   filter: [646.5, 686.2]       # SN3 en créneau ; un filtre étroit (ex. [655, 668]) réduit le nombre de pas
@@ -13,7 +13,7 @@ instrument:
   order: null                  # null : ordre de repliement maximal permis par la bande
 mode:
   scan: step
-  overhead_per_step_s: 1.0     # stabilisation (la lecture CMOS, ~20 ms, est négligeable)
+  overhead_per_step_s: 5.0     # déplacement + stabilisation : 5 s au minimum (la lecture CMOS, ~20 ms, est négligeable)
 detector:
   mode: ccd
   read_noise: 1.6

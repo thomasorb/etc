@@ -11,7 +11,8 @@ from astropy.coordinates import AltAz, SkyCoord, get_body
 from astropy.time import Time
 
 from etc.ephemeris import (Ephemeris, MoonConstraint, Site, night_track, plot_night,
-                           resolve, resolve_many)
+                           resolve, resolve_many, airmass_night, plot_airmass_night,
+                           alt_from_airmass, airmass_from_alt)
 
 warnings.filterwarnings("ignore")
 
@@ -92,3 +93,47 @@ def test_plots(omm):
     v.plot_map(); v.plot_hours(3 * u.h)
     plot_night(["M31", "M33"], "2027-10-15", site=Site.maunakea())
     omm.plot_night(["M31"], "2027-10-15")
+
+
+def test_airmass_helpers():
+    assert abs(alt_from_airmass(2.0).to_value(u.deg) - 30.0) < 1e-9
+    assert abs(float(airmass_from_alt(30.0)) - 2.0) < 1e-9
+    assert np.isinf(airmass_from_alt(-5.0))
+
+
+def test_max_airmass_constraint(omm):
+    v13 = omm.visibility("M1", max_airmass=1.3)
+    v30 = omm.visibility("M1", min_alt=30 * u.deg)
+    assert v13.hours_per_year() < v30.hours_per_year()
+    assert v13.airmass[v13.ok].max() <= 1.3 + 1e-6
+    # min_alt plus haut que l'altitude de X = 1,3 : c'est min_alt qui l'emporte
+    v80 = omm.visibility("M1", min_alt=80 * u.deg, max_airmass=1.3)
+    assert v80.hours_per_year() < v13.hours_per_year()
+    # M1 (δ = +22°) ne passe pas sous X ≈ 1,09 à l'OMM (φ = 45,5°)
+    assert 1.08 < v13.min_airmass() < 1.10
+    assert v13.min_airmass() <= v13.mean_airmass() <= 1.3
+
+
+def test_airmass_year_and_table(omm):
+    ay = omm.airmass_year(["M1", "M31"], max_airmass=1.3)
+    assert len(ay["dates"]) == len(omm.nights)
+    m1 = ay["M1"]
+    assert np.nanmax(m1["mean"]) <= 1.3 + 1e-6
+    assert np.all(np.isnan(m1["mean"][m1["hours"] == 0]))
+    assert np.nanmin(m1["min"]) > 1.08
+    tab = omm.airmass_table(["M1", "M31"], max_airmass=1.3, moon=MoonConstraint())
+    assert list(tab["cible"]) == ["M1", "M31"]
+    assert 1.0 < tab["année"][1] < 1.3
+    p = omm.plan(["M1"], max_airmass=1.3)
+    assert "masse_air_moy" in p.colnames and "masse_air_min" in p.colnames
+
+
+def test_airmass_night_and_plots(omm):
+    tr = airmass_night(["M31"], "2027-10-15")
+    X = tr["airmass"]["M31"]
+    k = np.argmin(X)
+    assert 1.0 < X[k] < 1.01                                # M31 passe près du zénith à l'OMM
+    assert abs(tr["targets"]["M31"][k] - tr["targets"]["M31"].max()) < 1e-9
+    plot_airmass_night(["M31", "M1"], "2027-10-15", max_airmass=1.3)
+    omm.plot_airmass_night(["M31"], "2027-10-15")
+    omm.plot_airmass_year(["M1", "M31"], max_airmass=1.3, moon=MoonConstraint())

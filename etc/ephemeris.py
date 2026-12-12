@@ -17,6 +17,10 @@ exemple : examples/ephemeris.ipynb.
     eph.plan(["M31", "NGC 891", ("W4", "2h45m +61d")], t_block=3 * u.h)   # tableau de planification
     eph.monthly_table([...])                         # heures médianes par nuit, cible × mois
     plot_night(["M31", "M33"], "2027-10-15")         # altitude pendant une nuit (OMM)
+    plot_airmass_night(["M31", "M33"], "2027-10-15", max_airmass=1.3)   # masse d'air pendant une nuit
+    eph.plot_airmass_year(["M1", "M31"], max_airmass=1.3)     # masse d'air nuit par nuit sur l'année
+    eph.airmass_table(["M1", "M31"], max_airmass=1.3)         # masse d'air moyenne, cible × mois
+    eph.visibility("M1", max_airmass=1.3)            # contrainte en masse d'air plutôt qu'en altitude
 
 Conventions :
   - nuit astronomique : Soleil sous sun_alt (-18° par défaut) ;
@@ -338,13 +342,14 @@ class Ephemeris:
         ra, dec = _apparent(SkyCoord(ra_deg * u.deg, dec_deg * u.deg), self._mid_mjd)
         return ra, dec, _alt(self._lat, self._lst, ra, dec)
 
-    def visibility(self, target, min_alt=30 * u.deg, moon: MoonConstraint | None = None):
+    def visibility(self, target, min_alt=30 * u.deg, moon: MoonConstraint | None = None, max_airmass=None):
         """Observabilité d'une cible (nom, SkyCoord, chaîne de coordonnées ou
         (nom, coord)) : alt >= min_alt pendant la nuit astronomique, et
-        contrainte de Lune facultative."""
+        contrainte de Lune facultative. max_airmass (ex. 1.3) remplace min_alt
+        par l'altitude correspondante si elle est plus haute."""
         name, coord = resolve(target)
         ra, dec, alt = self._target_alt(float(coord.ra.deg), float(coord.dec.deg))
-        min_alt = u.Quantity(min_alt, u.deg)
+        min_alt = _min_alt(min_alt, max_airmass)
         ok = alt >= min_alt.to_value(u.rad)
         if moon is not None:
             sep = _sep(ra, dec, self._moon_ra, self._moon_dec)
@@ -356,12 +361,14 @@ class Ephemeris:
 
     # ------------------------------------------------------------------
     def plan(self, targets, t_block=3 * u.h, min_alt=30 * u.deg, moon: MoonConstraint | None = None,
-             min_hours=None, frac=0.5):
+             min_hours=None, frac=0.5, max_airmass=None):
         """Tableau de planification (astropy Table), une ligne par cible :
         heures par an, plus long bloc et sa date, nombre de nuits où un bloc
         de t_block tient, saison (mois où au moins `frac` des nuits offrent
         min_hours, t_block par défaut), masse d'air moyenne du meilleur bloc
-        (médiane sur les nuits) et altitude maximale."""
+        (médiane sur les nuits), masse d'air moyenne de tous les instants
+        observables, masse d'air minimale et altitude maximale."""
+        min_alt = _min_alt(min_alt, max_airmass)
         from astropy.table import Table
         t_block = u.Quantity(t_block, u.h)
         min_hours = t_block if min_hours is None else u.Quantity(min_hours, u.h)
@@ -380,6 +387,8 @@ class Ephemeris:
                 nuits_bloc=v.n_nights(t_block),
                 saison=Visibility.season_label(v.season(min_hours, frac)),
                 masse_air_bloc=round(v.best_window_airmass(t_block), 3),
+                masse_air_moy=round(v.mean_airmass(), 3),
+                masse_air_min=round(v.min_airmass(), 3),
             ))
         tab = Table(rows=rows)
         tab.meta.update(site=self.site.name, year=self.year, t_block_h=t_block.value,
@@ -388,10 +397,11 @@ class Ephemeris:
         return tab
 
     def monthly_table(self, targets, min_alt=30 * u.deg, moon: MoonConstraint | None = None,
-                      stat="median"):
+                      stat="median", max_airmass=None):
         """Heures observables par nuit (plus long bloc), médiane (ou "max",
         "mean") par mois : astropy Table cible × mois."""
         from astropy.table import Table
+        min_alt = _min_alt(min_alt, max_airmass)
         f = {"median": np.median, "max": np.max, "mean": np.mean}[stat]
         rows = []
         for name, c in resolve_many(targets):
@@ -408,6 +418,91 @@ class Ephemeris:
         """plot_night() sur le site de cette éphéméride."""
         kw.setdefault("site", self.site)
         return plot_night(targets, date, **kw)
+
+    def plot_airmass_night(self, targets, date, **kw):
+        """plot_airmass_night() sur le site de cette éphéméride."""
+        kw.setdefault("site", self.site)
+        return plot_airmass_night(targets, date, **kw)
+
+    def airmass_year(self, targets, max_airmass=None, min_alt=0 * u.deg, moon: MoonConstraint | None = None):
+        """Masse d'air de chaque cible, nuit par nuit, sur l'année.
+
+        Renvoie un dict {"dates": [date du soir…], nom: {"min": …, "mean": …, "hours": …}} :
+        - min : masse d'air minimale atteinte pendant la nuit astronomique (sans contrainte) ;
+        - mean : masse d'air moyenne des instants observables (alt ≥ min_alt, X ≤ max_airmass,
+          contrainte de Lune), NaN si la cible n'est pas observable cette nuit-là ;
+        - hours : heures observables (somme des instants valides de la nuit)."""
+        out = {"dates": [Time(n, format="mjd").to_datetime().date() for n in self.nights]}
+        col = np.searchsorted(self.nights, self.night)
+        n = len(self.nights)
+        dt = self.step.to_value(u.h)
+        for name, c in resolve_many(targets):
+            v = self.visibility((name, c), min_alt, moon, max_airmass=max_airmass)
+            X = v.airmass
+            xmin = np.full(n, np.inf)
+            np.minimum.at(xmin, col, X)
+            cnt = np.bincount(col[v.ok], minlength=n)
+            sx = np.bincount(col[v.ok], weights=X[v.ok], minlength=n)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                mean = np.where(cnt > 0, sx / cnt, np.nan)
+            out[name] = {"min": xmin, "mean": mean, "hours": cnt * dt}
+        return out
+
+    def airmass_table(self, targets, max_airmass=1.3, min_alt=0 * u.deg, moon: MoonConstraint | None = None):
+        """Masse d'air moyenne des instants observables (X ≤ max_airmass), par
+        cible × mois, plus l'année : astropy Table. NaN : jamais observable."""
+        from astropy.table import Table
+        ay = self.airmass_year(targets, max_airmass, min_alt, moon)
+        months = np.array([d.month for d in ay["dates"]])
+        rows = []
+        for name in [k for k in ay if k != "dates"]:
+            a = ay[name]
+            row = {"cible": name}
+            for m in range(1, 13):
+                sel = (months == m) & (a["hours"] > 0)
+                w = a["hours"][sel]
+                row[MONTHS_FR[m - 1]] = round(float(np.sum(a["mean"][sel] * w) / w.sum()), 3) if w.sum() else np.nan
+            w = a["hours"]
+            ok = w > 0
+            row["année"] = round(float(np.sum(a["mean"][ok] * w[ok]) / w[ok].sum()), 3) if ok.any() else np.nan
+            row["h_par_an"] = round(float(w.sum()), 1)
+            rows.append(row)
+        tab = Table(rows=rows)
+        tab.meta.update(site=self.site.name, year=self.year, max_airmass=max_airmass, moon=repr(moon))
+        return tab
+
+    def plot_airmass_year(self, targets, max_airmass=1.3, min_alt=0 * u.deg, moon: MoonConstraint | None = None,
+                          ax=None, show_min=True, ylim=(1.0, 2.0)):
+        """Masse d'air de chaque cible au cours de l'année : trait plein = masse
+        d'air moyenne des instants observables (X ≤ max_airmass, Lune), pointillé
+        = masse d'air minimale de la nuit (passage au méridien ou début/fin de nuit)."""
+        import matplotlib.pyplot as plt
+        import matplotlib.dates as mdates
+        if ax is None:
+            _, ax = plt.subplots(figsize=(10, 4.5))
+        ay = self.airmass_year(targets, max_airmass, min_alt, moon)
+        dates = ay["dates"]
+        for i, name in enumerate(k for k in ay if k != "dates"):
+            a = ay[name]
+            col = f"C{i % 10}"
+            ax.plot(dates, a["mean"], color=col, lw=1.8, label=name)
+            if show_min:
+                ax.plot(dates, np.where(np.isfinite(a["min"]), a["min"], np.nan), color=col, lw=0.8, ls=":")
+        if max_airmass is not None:
+            ax.axhline(max_airmass, color="C3", lw=0.8, ls="--", label=f"limite X = {max_airmass:g}")
+        ax.set_ylim(*ylim)
+        ax.invert_yaxis()
+        ax.xaxis.set_major_locator(mdates.MonthLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+        ax.set_xlim(dates[0], dates[-1])
+        ax.set_ylabel("masse d'air")
+        ax.grid(alpha=0.3)
+        ax.set_title(f"{self.site.name}, {self.year} : masse d'air moyenne des heures observables"
+                     + (f" (X ≤ {max_airmass:g}" if max_airmass else " (")
+                     + (", Lune)" if moon is not None else ")") + (" ; pointillé : minimum de la nuit" if show_min else ""),
+                     fontsize=10)
+        ax.legend(fontsize=8, loc="lower right", ncol=2)
+        return ax
 
 
 class Visibility:
@@ -488,6 +583,10 @@ class Visibility:
     def min_airmass(self):
         return float(np.min(self.airmass[self.ok])) if self.ok.any() else np.nan
 
+    def mean_airmass(self):
+        """Masse d'air moyenne de tous les instants observables de l'année."""
+        return float(np.mean(self.airmass[self.ok])) if self.ok.any() else np.nan
+
     def max_altitude(self):
         """Altitude maximale (deg) atteinte pendant la nuit astronomique."""
         return float(np.max(self.alt)) if self.alt is not None and self.alt.size else np.nan
@@ -559,6 +658,25 @@ class Visibility:
 # Une nuit
 # ======================================================================
 
+def airmass_from_alt(alt_deg):
+    """Masse d'air sec z (∞ sous l'horizon), comme dans tout le module."""
+    a = np.radians(np.asarray(alt_deg, float))
+    with np.errstate(divide="ignore"):
+        return np.where(a > 0, 1 / np.sin(a), np.inf)
+
+
+def alt_from_airmass(X):
+    """Altitude (Quantity, degrés) d'une masse d'air X (sec z)."""
+    return np.degrees(np.arcsin(1 / float(X))) * u.deg
+
+
+def _min_alt(min_alt, max_airmass):
+    min_alt = u.Quantity(min_alt, u.deg)
+    if max_airmass is None:
+        return min_alt
+    return max(min_alt, alt_from_airmass(max_airmass))
+
+
 def night_track(targets, date, site: Site | None = None, step=2 * u.min):
     """Altitudes pendant la nuit qui commence le soir de `date` (chaîne
     « AAAA-MM-JJ » ou date) : dict avec les heures locales (h depuis minuit,
@@ -582,6 +700,56 @@ def night_track(targets, date, site: Site | None = None, step=2 * u.min):
         ra, dec = _apparent(c, mjd.mean())
         out["targets"][name] = np.degrees(_alt(lat, g["lst"], ra, dec))
     return out
+
+
+def airmass_night(targets, date, site: Site | None = None, step=2 * u.min):
+    """Masse d'air des cibles pendant la nuit qui commence le soir de `date` :
+    night_track() avec, en plus, "airmass" = {nom: X} (∞ sous l'horizon)."""
+    tr = night_track(targets, date, site, step)
+    tr["airmass"] = {n: airmass_from_alt(a) for n, a in tr["targets"].items()}
+    return tr
+
+
+def plot_airmass_night(targets, date, site: Site | None = None, max_airmass=1.3, ax=None, step=2 * u.min,
+                       ylim=(1.0, 2.5)):
+    """Courbe de masse d'air des cibles pendant une nuit (heure locale), avec
+    les crépuscules, la limite max_airmass et l'altitude de la Lune (axe de droite)."""
+    import matplotlib.pyplot as plt
+    tr = airmass_night(targets, date, site, step)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(8, 4.5))
+    h, s = tr["hour"], tr["sun_alt"]
+    for lim, a in ((0, 0.08), (-6, 0.16), (-12, 0.24), (-18, 0.36)):
+        ax.fill_between(h, ylim[0], ylim[1], where=s < lim, color="midnightblue", alpha=a / 3, lw=0)
+    for name, X in tr["airmass"].items():
+        Xp = np.where(X <= ylim[1] * 1.05, X, np.nan)
+        ok = (s < -18) & (X <= (max_airmass or np.inf))
+        line, = ax.plot(h, Xp, lw=1, alpha=0.6)
+        lab = name
+        if ok.any():
+            lab += f" ({ok.sum() * u.Quantity(step, u.h).value:.1f} h, X moy. {np.mean(X[ok]):.2f})"
+        ax.plot(h, np.where(ok, X, np.nan), color=line.get_color(), lw=2.2, label=lab)
+    if max_airmass is not None:
+        ax.axhline(max_airmass, color="C3", lw=0.8, ls="--")
+    night = s < 0
+    ax.set_xlim(h[night].min() - 0.5, h[night].max() + 0.5)
+    ax.set_ylim(*ylim)
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v % 24:02.0f}h"))
+    site = tr["site"]
+    tz = site.utc_offset_h
+    ax.set_xlabel("heure locale" + (f" (UTC{tz:+g})" if tz is not None else " (solaire moyenne)"))
+    ax.set_ylabel("masse d'air")
+    ax.grid(alpha=0.3)
+    ax.set_title(f"{site.name}, nuit du {tr['date']} (trait épais : nuit astronomique"
+                 + (f" et X ≤ {max_airmass:g})" if max_airmass else ")")
+                 + f" ; Lune {100 * tr['moon_illumination']:.0f} %", fontsize=10)
+    ax2 = ax.twinx()
+    ax2.plot(h, tr["moon_alt"], color="0.5", ls="--", lw=0.8)
+    ax2.set_ylim(0, 90)
+    ax2.set_ylabel("altitude de la Lune (°)", color="0.4")
+    ax.legend(fontsize=8, loc="lower center")
+    return ax
 
 
 def plot_night(targets, date, site: Site | None = None, min_alt=30 * u.deg, ax=None, step=2 * u.min):
