@@ -477,8 +477,24 @@ class Simulation:
         tf = np.interp(sky.wavelength.to_value(u.AA), self._filter_lam, self._filter_t, left=0, right=0)
         app = lambda s: crop_to_bandwidth(sitelle.apply_transmission(s, tf),  # noqa: E731
                                           (lo * u.AA, hi * u.AA))
-        scene = app(sky + src)
+        cont = self._target_continuum(sky)
+        scene = app(sky + src) if cont is None else app(sky + src + cont)
         return scene, {n: app(v) for n, v in comps.items()}, lines, app(sky)
+
+    def _target_continuum(self, sky):
+        """Continu de la cible (galaxie, synchrotron…) : target.continuum_ab = μ AB/arcsec² plat en f_ν,
+        atténué par l'extinction atmosphérique comme les raies. None si absent. C'est du bruit en plus
+        (multiplex), pas du signal : il n'entre pas dans le SNR des raies."""
+        mu = self.config["target"].get("continuum_ab")
+        if mu is None:
+            return None
+        lam = sky.wavelength.to_value(u.AA)
+        flam = 10 ** (-0.4 * (float(mu) + 48.6)) * 2.998e18 / lam**2
+        s = self.config["sky"]
+        kr, kb = _pair(s.get("extinction", 0.0))
+        k = np.where(lam / 10 > SPLIT_NM, kr, kb)
+        flam = flam * 10 ** (-0.4 * k * float(s.get("airmass", 1.0)))
+        return sky._clone(flux=flam * sky.flux.unit)
 
     # ------------------------------------------------------------------
     # Calcul

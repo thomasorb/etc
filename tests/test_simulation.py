@@ -119,3 +119,31 @@ def test_me_curves_thesee():
     assert sim.snr["Halpha"] < nu.snr["Halpha"]              # 4RT < 1 : SNR un peu plus bas
     assert sim.plot_throughput() is not None
     assert "separatrice" not in Simulation("sitelle").me_curves   # SITELLE garde l'EM d'ORB
+
+
+@need_filter
+def test_continu_de_la_cible():
+    """Le continu de la cible ajoute du bruit (multiplex) sans changer le signal des raies."""
+    s0 = Simulation("thesee", seed=0, halpha=1e-16)
+    s0.run()
+    s1 = Simulation("thesee", seed=0, halpha=1e-16, continuum_ab=20.0)
+    s1.run()
+    assert s1.snr["Halpha"] < 0.8 * s0.snr["Halpha"]
+    s2 = Simulation("thesee", seed=0, halpha=1e-16, continuum_ab=30.0)   # négligeable
+    s2.run()
+    assert s2.snr["Halpha"] == pytest.approx(s0.snr["Halpha"], rel=0.01)
+
+
+@need_filter
+def test_preset_cmos_stepscan_replie():
+    """CMOS en step-scan : un filtre étroit replie à un ordre élevé, donc peu de pas (peu de lectures)."""
+    large = Simulation("thesee_cmos", seed=0)
+    large.run()
+    etroit = Simulation("thesee_cmos", seed=0, filter=[655, 668])
+    etroit.run()
+    assert etroit.results["timing"]["order"] > large.results["timing"]["order"] >= 8
+    assert etroit.results["timing"]["n_steps"] < 0.5 * large.results["timing"]["n_steps"]
+    # le bruit de lecture compte : 1,6 e⁻ coûte du SNR par rapport à 0 e⁻
+    zero = Simulation("thesee_cmos", seed=0, read_noise=0.0, dark=0.0)
+    zero.run()
+    assert large.snr["Halpha"] < zero.snr["Halpha"]

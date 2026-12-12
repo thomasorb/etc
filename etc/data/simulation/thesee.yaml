@@ -20,6 +20,7 @@ target:
   sigma_kms: 20
   velocity_kms: 0              # vitesse de départ du fit ORB
   z: 0.0
+  continuum_ab: null           # continu de la cible (μ AB/arcsec², plat en f_ν) : bruit en plus, ex. 21.0
 
 instrument:
   kind: fts                    # fts | spectrograph (voir lvm.yaml)

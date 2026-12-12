@@ -54,10 +54,13 @@ sim.set(sky="omm_zenith", seed=1).run()                # modifie la même simula
 |---|---|
 | `thesee` | OMM, SN2+SN3 (vrai filtre double), continu ×4, Nüvü en comptage, R(Hα)=3500, ciel « OMM référence » |
 | `thesee_stepscan` | même instrument en step-scan SN3 (ordre 8), CCD 100 kHz, 10,49 s par pas |
+| `thesee_cmos` | THÉSÉE avec une CMOS (Marana : 1,6 e⁻, 0,3 e⁻/px/s, pixel 0,305″) en step-scan replié (ordre le plus haut que la bande permet), filtre étroit 646,5–686,2 nm, une lecture et 1 s de stabilisation par pas |
 | `sitelle` | CFHT, SN3 (courbes ORB), step-scan, 4,1 s par pas, CCD |
 | `lvm` | spectrographe IFU à fibres (LVM, Paranal, 16 cm) : 3 canaux R = 2700/4000/4600, fibres de 35,3″, poses de 900 s |
 
 Un fichier YAML perso peut hériter d'un préréglage avec `base: thesee` et ne donner que ce qui change.
+
+**Continu de la cible** : `target__continuum_ab=21.5` (μ AB/arcsec², plat en f_ν, atténué par l'atmosphère) ajoute le continu de la cible (galaxie, synchrotron) au bruit du multiplex, sans l'ajouter au signal des raies. `null` par défaut.
 
 **Surcharges** : `exposure_h=5` (clé unique dans tout le fichier), `detector__gain=1000` ou
 `**{"detector.gain": 1000}` (clé ambiguë), `instrument={"R": 5000}` (section entière). Raccourcis : `target="…"`
