@@ -136,29 +136,30 @@ class Detector:
     # ------------------------------------------------------------------
     @classmethod
     def hnu1024(cls, model="gamma", gain=5000, photon_counting=True,
-                fps=None, effective_read_noise=0.1):
-        """Camera Nuvu HNu 1024 (fiche v3.4.7), mode EM.
+                fps=None, effective_read_noise=None):
+        """Camera Nuvu HNu 1024 (fiche v3.4.7), mode EM. Valeurs lues dans le fichier caméra d'ORB
+        (orb/data/camera.hnu1024.txt, voir etc.orb_data).
 
         model : 'alpha' | 'gamma' | 'omega'
         effective_read_noise : bruit de lecture EM referé a l'entrée au gain
             max 5000 (fiche : < 0.1 e-). Le bruit de sortie correspondant
             (0.1 x 5000 = 500 e- rms) est conservé fixe : a gain plus faible
-            le bruit effectif a l'entrée vaut 500 / gain.
+            le bruit effectif a l'entrée vaut 500 / gain. None : EM_READ_NOISE du fichier.
         """
-        specs = {  # dark e-/pixel/s, CIC e-/pixel/lecture, fps max plein cadre
-            "alpha": (0.00007, 0.0015, 16.7),
-            "gamma": (0.002, 0.0015, 16.7),
-            "omega": (0.002, 0.003, 25.0),
-        }
-        dark, cic, fps_max = specs[model]
+        from . import orb_data
+        cam = lambda key: orb_data.camera_value("hnu1024", key, model)  # noqa: E731
+        dark, cic, fps_max = cam("DARK"), cam("CIC"), cam("FPS_MAX")
         fps = fps_max if fps is None else fps
+        if effective_read_noise is None:
+            effective_read_noise = cam("EM_READ_NOISE")
         return cls(
-            bias_noise=effective_read_noise * 5000 * u.electron,
+            bias_noise=effective_read_noise * cam("EM_GAIN_MAX") * u.electron,
             dark_current=dark * u.electron / u.s,
             cic=cic,
             frame_time=(1.0 / fps) * u.s,
             emccd_gain=gain,
             photon_counting=photon_counting,
+            pc_efficiency=cam("PC_EFFICIENCY"),
         )
 
     @classmethod

@@ -1,63 +1,80 @@
 """
-Courbes de transmission réelles de SITELLE, importées d'ORB
-(scripts/import_orb_curves.py -> etc/data/sitelle/*.csv).
-
-Nouveau module : ne change aucun comportement existant de l'ETC.
+Courbes de transmission de SITELLE, lues dans ORB (orb/data, voir etc.orb_data) : mêmes fichiers
+et même modèle que orb.photometry.Photometry (test_orb_data vérifie l'accord).
 
 Modèle d'ORB (orb/photometry.py, Martin et al. 2021, éq. 12-15) :
     t(λ)  = t_atm(λ, masse d'air) · R_miroir(λ)² · t_optique,filtre(λ)
             · t_filtre(λ) · QE(λ)              (les DEUX caméras : QE moyen)
     ME(λ) = 4RT(λ) · ME_jitter(λ)² · ME_front d'onde(λ)
-    ME_jitter = 1 - 2 π² δ² σ²      (δ = jitter OPD, 16 nm)
-    ME_fo     = 1 - 2 π² Δ² σ²      (erreur de front d'onde λ/30)
+    ME_jitter = 1 - 2 π² δ² σ²      (δ = jitter OPD, OPD_JITTER de config.sitelle.orb)
+    ME_fo     = 1 - 2 π² Δ² σ²      (erreur de front d'onde WF_ERROR de config.sitelle.orb)
 t s'applique à tout le flux (bruit), ME seulement au signal modulé.
 """
-
-from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import astropy.units as u
 
-DATA = Path(__file__).parent / "data" / "sitelle"
-OPD_JITTER_NM = 16.0          # config.sitelle.orb
-WF_ERROR = 1 / 30.0           # config.sitelle.orb
+from . import orb_data
+
+INSTRUMENT = "sitelle"
 FILTERS = ("SN1", "SN2", "SN3", "C1", "C2", "C3", "C4")
 
+# Noms des courbes (anciens csv de l'ETC) -> fichiers d'ORB ("orb:CLÉ" : clé de config.sitelle.orb)
+CURVES = {
+    "4RT": "orb:4RT_FILE",
+    "atm_ext_MAUNA_KEA": "orb:ATM_EXTINCTION_FILE",
+    "mirror_CFHT": "orb:MIR_TRANSMISSION_FILE",
+    "QE_cam1": "orb:CAM1_QE_FILE",
+    "QE_cam2": "orb:CAM2_QE_FILE",
+}
 
-@lru_cache(maxsize=None)
+
+def _spec(name):
+    if name in CURVES:
+        return CURVES[name]
+    kind, _, filt = name.partition("_")
+    if kind == "filter":
+        return "orb:" + orb_data.filter_info(filt)["path"].rsplit("/", 1)[-1]
+    if kind == "optics":
+        return f"orb:optics_{filt}.hdf5"
+    raise ValueError(f"courbe SITELLE inconnue {name!r}")
+
+
 def load_curve(name):
-    """(lambda_nm, valeur) d'une courbe de etc/data/sitelle/<name>.csv."""
-    rows = [l for l in open(DATA / f"{name}.csv", encoding="utf-8")
-            if l.strip() and l[0] not in "#l"]
-    a = np.array([[float(x) for x in l.split(",")] for l in rows])
-    return a[:, 0], a[:, 1]
+    """(lambda_nm, valeur) d'une courbe de SITELLE (fichier d'ORB)."""
+    file_name, _ = orb_data.resolve(_spec(name), INSTRUMENT)
+    return orb_data.load_curve(file_name)
 
 
 def curve(name, wavelength):
     """Courbe interpolée sur `wavelength` (Quantity), 0 hors domaine."""
-    lam = u.Quantity(wavelength).to_value(u.nm)
-    x, y = load_curve(name)
-    return np.interp(lam, x, y, left=0.0, right=0.0)
+    return orb_data.curve(_spec(name), wavelength, INSTRUMENT, outside=0.0)
 
 
-def _sigma_nm(wavelength):
-    return 1.0 / u.Quantity(wavelength).to_value(u.nm)  # nm^-1
+def config_opd_jitter_nm():
+    return orb_data.config_value(INSTRUMENT, "OPD_JITTER", float)
 
 
-def modulation_efficiency(wavelength, opd_jitter_nm=OPD_JITTER_NM, wf_error=WF_ERROR):
-    """ME(λ) de SITELLE (orb.photometry.get_modulation_efficiency)."""
-    s = _sigma_nm(wavelength)
-    me_j = 1.0 - 2 * np.pi**2 * opd_jitter_nm**2 * s**2
-    v_m = (632.8 * wf_error / 4.0) ** 2
-    delta_sq = 8 * (v_m + 2 * v_m * np.cos(np.deg2rad(33.5)) ** 2 + v_m)
-    me_wf = 1.0 - 2 * np.pi**2 * delta_sq * s**2
+def config_wf_error():
+    return orb_data.config_value(INSTRUMENT, "WF_ERROR", float)
+
+
+def modulation_efficiency(wavelength, opd_jitter_nm=None, wf_error=None):
+    """ME(λ) de SITELLE : 4RT × ME_jitter² × ME_front d'onde (fonctions d'orb.utils.photometry,
+    comme orb.photometry.Photometry.get_modulation_efficiency)."""
+    import orb.utils.photometry as oup
+    jitter = config_opd_jitter_nm() if opd_jitter_nm is None else opd_jitter_nm
+    wfe = config_wf_error() if wf_error is None else wf_error
+    sigma = 1e7 / u.Quantity(wavelength).to_value(u.nm)            # cm-1
+    me_j = oup.modulation_efficiency_opd_jitter(sigma, jitter)
+    me_wf = oup.modulation_efficiency_wavefront_error(sigma, wfe)
     return curve("4RT", wavelength) * me_j**2 * me_wf
 
 
 def atmosphere(wavelength, airmass=1.0):
-    """Transmission atmosphérique (Mauna Kea, ORB)."""
-    return 10 ** (-curve("atm_ext_MAUNA_KEA", wavelength) * airmass / 2.5)
+    """Transmission atmosphérique (ATM_EXTINCTION_FILE de config.sitelle.orb : Mauna Kea)."""
+    import orb.utils.photometry as oup
+    return oup.ext2trans(curve("atm_ext_MAUNA_KEA", wavelength), airmass)
 
 
 def transmission(filter_name, wavelength, airmass=1.0, cameras=2,

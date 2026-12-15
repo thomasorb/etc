@@ -10,8 +10,8 @@ import astropy.units as u
 
 # FWHM d'une raie sinc (interférogramme non apodisé) en nombre d'onde :
 #     FWHM_sigma = FWHM_SINC_COEFF / (2 OPD_max)
-# Même valeur qu'ORB (orb.constants.FWHM_SINC_COEFF).
-FWHM_SINC_COEFF = 1.20671
+# Lue dans ORB (orb.constants.FWHM_SINC_COEFF).
+from orb.constants import FWHM_SINC_COEFF  # noqa: E402,F401
 
 # Longueurs d'onde de référence (air)
 LAMBDA_HALPHA = 6562.8 * u.AA

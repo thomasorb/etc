@@ -43,6 +43,7 @@ from .snr import line_snr_fit
 from .spectrum import Spectrum
 from .telescope import Telescope
 from . import sitelle
+from . import orb_data
 
 PRESETS = Path(__file__).parent / "data" / "simulation"
 SB_UNIT = u.erg / u.s / u.cm**2 / u.arcsec**2
@@ -67,13 +68,10 @@ TARGETS = {
         "Hbeta": 1 / 4, "[OI]6300": 1 / 2, "[NII]6548": 1 / 3, "Halpha": 1.0, "[NII]6583": 1.0,
         "[SII]6717": 0.8, "[SII]6731": 0.8}),
 }
-SITELLE_FILTERS = {   # bande (Å), ordre, pas (nm, avant cos de l'angle hors axe), R de référence (Å)
-    "SN1": dict(band=(3630, 3860), order=8, step_nm=1647.0, R_ref=3745.0),
-    "SN2": dict(band=(4820, 5130), order=6, step_nm=1680.0, R_ref=5006.84),
-    "SN3": dict(band=(6470, 6850), order=8, step_nm=2943.0, R_ref=6562.8),
-}
+# Filtres de SITELLE : bande, ordre et pas lus dans ORB (orb_data.filter_info) ; λ de référence de
+# la résolution (Å) choisie par l'ETC (défaut : centre de la bande).
+SITELLE_R_REF = {"SN1": 3745.0, "SN2": 5006.84, "SN3": 6562.8}
 SKY_SHORTCUTS = sky_presets.PRESETS    # une seule table de ciels (etc.sky.PRESETS)
-NUVU_DARK = {"alpha": 7e-5, "gamma": 0.002}
 SHORTCUTS = {"target": "type", "detector": "mode", "sky": None, "filter": "filter"}
 
 
@@ -123,6 +121,9 @@ def apply_overrides(cfg, **kw):
     cfg = copy.deepcopy(cfg)
     for key, val in kw.items():
         key = key.replace("__", ".")
+        if key in cfg and not isinstance(cfg[key], dict):       # clé de premier niveau (orb)
+            cfg[key] = val
+            continue
         if "." in key:
             sec, k = key.split(".", 1)
             cfg.setdefault(sec, {})[k] = val
@@ -160,6 +161,16 @@ def _val(x, unit):
     if isinstance(x, u.Quantity):
         return x.to_value(unit)
     return float(x)
+
+
+def _sitelle_filter(name):
+    """{band (Å, Å), order, step_nm, R_ref (Å)} d'un filtre de SITELLE (fichier d'ORB)."""
+    if name not in sitelle.FILTERS:
+        raise ValueError(f"filtre SITELLE inconnu {name!r} ({', '.join(sitelle.FILTERS)})")
+    info = orb_data.filter_info(name)
+    lo, hi = info["band_nm"]
+    return dict(band=(lo * 10, hi * 10), order=info["order"], step_nm=info["step_nm"],
+                R_ref=SITELLE_R_REF.get(name, (lo + hi) * 5))
 
 
 def _pair(x):
@@ -209,7 +220,7 @@ class Simulation:
     # ------------------------------------------------------------------
     def _build(self):
         c = self.config
-        self.telescope = Telescope(collecting_area=_val(c["telescope"]["area_m2"], u.m**2) * u.m**2,
+        self.telescope = Telescope(collecting_area=self._area(),
                                    throughput=float(c["telescope"].get("throughput", 1.0)),
                                    name=c["telescope"].get("name", "Telescope"))
         self._filter_lam, filt, self.band = self._filter()
@@ -229,6 +240,31 @@ class Simulation:
         else:
             raise ValueError("instrument.kind : 'fts' (défaut) ou 'spectrograph'")
 
+    @property
+    def orb_instrument(self):
+        """Configuration d'instrument d'ORB (clé `orb` du YAML : thesee, sitelle, spiomm) ou None."""
+        return self.config.get("orb")
+
+    def _area(self):
+        """Surface collectrice : telescope.area_m2 (m²), ou « orb » = MIR_SURFACE d'ORB."""
+        a = self.config["telescope"].get("area_m2", "orb")
+        if isinstance(a, str) and a.strip().lower() == "orb":
+            if self.orb_instrument is None:
+                raise ValueError("telescope.area_m2: orb demande la clé `orb` (instrument d'ORB)")
+            return orb_data.collecting_area(self.orb_instrument)
+        return _val(a, u.m**2) * u.m**2
+
+    def extinction(self, lam_nm):
+        """k(λ) (mag/masse d'air) de sky.extinction : [k_rouge, k_bleu] (frontière SPLIT_NM),
+        « orb » (ATM_EXTINCTION_FILE de l'instrument d'ORB) ou « orb:FICHIER »."""
+        lam_nm = np.asarray(lam_nm, float)
+        e = self.config["sky"].get("extinction", 0.0)
+        if isinstance(e, str):
+            spec = "orb:ATM_EXTINCTION_FILE" if e.strip().lower() == "orb" else e
+            return orb_data.curve(spec, lam_nm, self.orb_instrument)
+        kr, kb = _pair(e)
+        return np.where(lam_nm > SPLIT_NM, kr, kb)
+
     def _curves(self, lam, key="curves"):
         """Courbes de instrument.<key> (curves : transmission hors filtre ; me_curves : facteurs de l'EM), sur lam (Å).
 
@@ -241,6 +277,9 @@ class Simulation:
                 continue
             if isinstance(v, (int, float)):
                 out[name] = np.full_like(lam, float(v))
+                continue
+            if str(v).startswith(orb_data.PREFIX):
+                out[name] = orb_data.curve(v, lam / 10, self.orb_instrument)
                 continue
             path = Path(str(v)).expanduser()
             if not path.is_absolute():
@@ -300,14 +339,17 @@ class Simulation:
         f = ins["filter"]
         lam = np.linspace(3500, 9000, 55001)
         if self._orb_filter():
-            if f not in SITELLE_FILTERS:
-                raise ValueError(f"filtre SITELLE inconnu {f!r} ({', '.join(SITELLE_FILTERS)})")
+            lo, hi = _sitelle_filter(f)["band"]
             t = np.asarray(sitelle.transmission(f, lam * u.AA, include_atmosphere=False,
                                                 include_telescope=ins.get("include_telescope", True)))
-            lo, hi = SITELLE_FILTERS[f]["band"]
             return lam, t, (float(lo), float(hi))
         if isinstance(f, str):
-            path = Path(str(ins.get("filter_file", ""))).expanduser()
+            if ins.get("filter_file"):
+                path = Path(str(ins["filter_file"])).expanduser()
+            elif orb_data.has_filter(f):
+                path = Path(orb_data.filter_info(f)["path"])     # filtre d'ORB (filter_<nom>.hdf5)
+            else:
+                raise FileNotFoundError(f"filtre {f!r} absent d'ORB et pas de instrument.filter_file")
             if not path.exists():
                 raise FileNotFoundError(f"fichier de filtre introuvable : {path} (instrument.filter_file)")
             import h5py
@@ -329,23 +371,39 @@ class Simulation:
         hi = max(b[1] for b in bands) * 10
         return lam, t, (float(lo), float(hi))
 
+    def detector_param(self, key, camera_key, default=None):
+        """detector.<key> du YAML ; sinon la valeur du fichier caméra d'ORB (detector.camera,
+        camera.<nom>.txt, pour le modèle detector.model) ; sinon `default`."""
+        d = self.config["detector"]
+        if d.get(key) is not None:
+            return float(d[key])
+        cam = d.get("camera")
+        if cam:
+            try:
+                return orb_data.camera_value(cam, camera_key, d.get("model"))
+            except KeyError:
+                pass
+        if default is None:
+            raise ValueError(f"detector.{key} manquant (ni dans le YAML ni dans le fichier caméra "
+                             f"{cam!r} : clé {camera_key})")
+        return float(default)
+
     def _detector(self):
         d = self.config["detector"]
         mode = d["mode"]
-        dark = d.get("dark")
-        if dark is None:
-            dark = NUVU_DARK.get(d.get("model", "alpha"), 0.0)
+        dark = self.detector_param("dark", "DARK", 0.0)
         if mode == "ccd":
-            return Detector(bias_noise=_val(d.get("read_noise", 3.0), u.electron) * u.electron,
+            return Detector(bias_noise=self.detector_param("read_noise", "READ_NOISE") * u.electron,
                             dark_current=dark * u.electron / u.s)
         if mode not in ("em", "pc"):
             raise ValueError("detector.mode : 'ccd', 'em' (EMCCD amplifié) ou 'pc' (comptage)")
-        gain = float(d.get("gain", 5000))
-        return Detector(bias_noise=float(d.get("em_read_noise", 0.1)) * gain * u.electron,
-                        dark_current=dark * u.electron / u.s, cic=float(d.get("cic", 0.0015)),
-                        frame_time=(1 / float(d.get("fps_max", 16.7))) * u.s, emccd_gain=gain,
+        gain = self.detector_param("gain", "EM_GAIN_MAX")
+        return Detector(bias_noise=self.detector_param("em_read_noise", "EM_READ_NOISE") * gain * u.electron,
+                        dark_current=dark * u.electron / u.s,
+                        cic=self.detector_param("cic", "CIC", 0.0),
+                        frame_time=(1 / self.detector_param("fps_max", "FPS_MAX")) * u.s, emccd_gain=gain,
                         photon_counting=(mode == "pc"),
-                        pc_efficiency=float(d.get("pc_efficiency", 0.91)))
+                        pc_efficiency=self.detector_param("pc_efficiency", "PC_EFFICIENCY", 1.0))
 
     def _spectrograph_channels(self):
         """Bras du spectrographe dans la bande : [{lo, hi (Å), R, ins (Spectrograph)}].
@@ -395,14 +453,15 @@ class Simulation:
         R = float(ins["R"])
         R_ref = ins.get("R_ref_nm")
         if R_ref is None and self._orb_filter():
-            R_ref = SITELLE_FILTERS[ins["filter"]]["R_ref"] / 10
+            R_ref = _sitelle_filter(ins["filter"])["R_ref"] / 10
         R_ha = R if R_ref is None else r_halpha_for(R, float(R_ref) * 10 * u.AA)
         kw = dict(throughput=float(ins.get("throughput", 1.0)), R_halpha=R_ha,
                   bandwidth=(self.band[0] * u.AA, self.band[1] * u.AA),
                   pixel_size=(elem / nb) * u.arcsec, binning=nb, detector=self._detector(),
                   cameras=int(ins.get("cameras", 2)), zpd_fraction=float(ins.get("zpd_fraction", 0.2)),
                   oversample=int(ins.get("synthesis_oversample", 4)),
-                  fps_max=float(det.get("fps_max", 16.7)),
+                  fps_max=(self.detector_param("fps_max", "FPS_MAX") if det["mode"] in ("em", "pc")
+                           else float(det.get("fps_max") or 16.7)),
                   pc_lambda_max=float(det.get("pc_lambda_max", 0.1)),
                   binning_mode=det.get("binning_mode", "software"), name=ins.get("name", "FTS"))
         if self._orb_filter():
@@ -419,10 +478,15 @@ class Simulation:
         elif scan == "step":
             order, step = ins.get("order"), ins.get("step_nm")
             if self._orb_filter() and order is None:
-                order, step = SITELLE_FILTERS[ins["filter"]]["order"], SITELLE_FILTERS[ins["filter"]]["step_nm"]
+                sf = _sitelle_filter(ins["filter"])
+                order, step = sf["order"], sf["step_nm"]
             kw["order"] = None if order is None else int(order)
             if step is not None:
-                kw["step"] = float(step) * np.cos(np.deg2rad(float(ins.get("off_axis_deg", 0.0)))) * u.nm
+                import orb.utils.spectrum as ous
+                theta = ins.get("off_axis_deg") or 0.0
+                if isinstance(theta, str) and theta.strip().lower() == "orb":   # centre du champ (ORB)
+                    theta = orb_data.config_value(self.orb_instrument, "OFF_AXIS_ANGLE_CENTER", float)
+                kw["step"] = float(step) / ous.theta2corr(float(theta)) * u.nm   # pas × cos θ
             kw["overhead_per_step"] = float(mode.get("overhead_per_step_s", 0.0)) * u.s
         else:
             raise ValueError("mode.scan : 'step' ou 'continuous'")
@@ -454,13 +518,12 @@ class Simulation:
             if ref is None:
                 raise ValueError(f"target.{spec['ref']} (erg/s/cm²/arcsec²) est requis pour {t['type']}")
             raw = {k: r * ref for k, r in spec["ratios"].items()}
-        kr, kb = _pair(s.get("extinction", 0.0))
         X = float(s.get("airmass", 1.0))
         out = []
         for name, sb in raw.items():
             lam0 = LINES[name] if name in LINES else float(name) * 10
             lam = lam0 * (1 + z)
-            k = kr if lam / 10 > SPLIT_NM else kb
+            k = float(self.extinction(lam / 10))
             out.append((name, lam, sb * 10 ** (-0.4 * k * X)))
         return out
 
@@ -491,8 +554,7 @@ class Simulation:
         lam = sky.wavelength.to_value(u.AA)
         flam = 10 ** (-0.4 * (float(mu) + 48.6)) * 2.998e18 / lam**2
         s = self.config["sky"]
-        kr, kb = _pair(s.get("extinction", 0.0))
-        k = np.where(lam / 10 > SPLIT_NM, kr, kb)
+        k = self.extinction(lam / 10)
         flam = flam * 10 ** (-0.4 * k * float(s.get("airmass", 1.0)))
         return sky._clone(flux=flam * sky.flux.unit)
 
@@ -631,13 +693,15 @@ class Simulation:
 
     def _orb_params(self, interf, t_step):
         ins = self.config["instrument"]
+        orb_ins = self.orb_instrument or "sitelle"
+        nm_laser = ins.get("nm_laser") or orb_data.config_value(orb_ins, "CALIB_NM_LASER", float)
         return dict(step=float(interf.opd_step.to_value(u.nm)), order=int(interf.order),
                     zpd_index=int(interf.zpd_index), step_nb=int(interf.size),
-                    calib_coeff=1.0, calib_coeff_orig=1.0, nm_laser=float(ins.get("nm_laser", 543.5)),
+                    calib_coeff=1.0, calib_coeff_orig=1.0, nm_laser=float(nm_laser),
                     apodization=1.0, filter_name=str(ins["filter"]) if isinstance(ins["filter"], str) else "custom",
                     filter_cm1_min=1e8 / self.band[1], filter_cm1_max=1e8 / self.band[0],
                     exposure_time=float(u.Quantity(t_step).to_value(u.s)), wavenumber=True,
-                    instrument="sitelle", camera=0)
+                    instrument=orb_ins, camera=0)
 
     def _need(self):
         if self.results is None:

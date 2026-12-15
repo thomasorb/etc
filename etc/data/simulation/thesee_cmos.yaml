@@ -16,5 +16,6 @@ mode:
   overhead_per_step_s: 5.0     # déplacement + stabilisation : 5 s au minimum (la lecture CMOS, ~20 ms, est négligeable)
 detector:
   mode: ccd
+  camera: null                 # pas de fichier caméra dans ORB pour la Marana
   read_noise: 1.6
   dark: 0.3

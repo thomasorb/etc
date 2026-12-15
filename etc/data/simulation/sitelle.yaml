@@ -1,12 +1,13 @@
 # SITELLE au CFHT : step-scan, courbes ORB (télescope, optique, filtre, QE, EM), CCD.
 base: thesee
+orb: sitelle                   # orb/data/config.sitelle.orb
 telescope:
   name: CFHT 3,6 m
-  area_m2: 8.2
+  area_m2: orb                 # MIR_SURFACE d'ORB : 81 700 cm² (l'ETC prenait 8,2 m²)
 sky:                           # « sombre » du plan (Mauna Kea)
   base: dark
   continuum_scale: [0.89, 0.89]
-  extinction: [0.08, 0.16]
+  extinction: orb              # MAUNA_KEA.atm_ext.hdf5 d'ORB (l'ETC prenait [0,08, 0,16])
   airmass: 1.2
 instrument:
   name: SITELLE
@@ -21,11 +22,12 @@ instrument:
   R: 5000
   R_ref_nm: null               # null : centre du filtre SITELLE
   pixel_arcsec: 0.32
-  off_axis_deg: 15.35
+  off_axis_deg: orb            # OFF_AXIS_ANGLE_CENTER d'ORB (15,35°)
 mode:
   scan: step
   overhead_per_step_s: 4.1
 detector:
   mode: ccd
+  camera: null                 # CCD de SITELLE (pas de fichier caméra)
   read_noise: 3.5
   dark: 0.0

@@ -7,18 +7,19 @@ spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paque
 ```
 etc/                    bibliothèque (point d'entrée : simulation.py, voir « Simulation »)
   data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle, lvm)
-  data/                 ciels SkyCalc (sky/dark.fits, grey.fits), courbes SITELLE d'ORB, courbes de THÉSÉE
+  data/                 ciels SkyCalc (sky/dark.fits, grey.fits) ; les données d'instrument sont dans ORB
+  orb_data.py           lecture des données d'instrument d'ORB (configs, courbes, filtres, caméras)
 examples/               exemple_simulation.py (Simulation), courbes_throughput.py, exemple_bas_niveau.py (API des classes)
                         ephemeris.ipynb (plan d'observation, indépendant de Simulation)
 docs/                   ephemeris.md
-tools/                  import des courbes ORB
 tests/                  pytest (test_verif_etc.py = vérification complète, test_simulation.py, test_cadence.py…)
 pyproject.toml          paquet installable (pip install -e .)
 ```
 
 ## Installation
 
-Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest` (ORB en plus pour `convert_to_orb`, env orb3).
+Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest` et **ORB** (env orb3). ORB est la seule
+source des données d'instrument (voir « Données d'instrument : ORB ») : l'ETC n'en garde aucune copie.
 Installation en mode éditable, pour importer `etc` de n'importe où (études, notebooks) :
 
 ```bash
@@ -82,20 +83,34 @@ Simulation("lvm", exposure_h=1, halpha=1e-17).run()
 Simulation("thesee", instrument={"kind": "spectrograph", "R": 5000})   # IFU dans la bande de THÉSÉE
 ```
 
+**Données d'instrument : ORB.** ORB est le cœur commun d'ORBS, ORCS, Oort et l'ETC, et la seule source des
+données d'instrument : l'ETC lit tout dans `orb/data` par `etc.orb_data`. La clé `orb` du YAML choisit la
+configuration d'instrument d'ORB (`orb/data/config.<orb>.orb` : `thesee`, `sitelle`, `spiomm`) :
+
+- `telescope.area_m2: orb` : surface collectrice `MIR_SURFACE` (OMM : 15 217 cm², d'après le manuel de l'OMM de
+  1997 : ouverture utile 157,5 cm, baffle central 73,7 cm ; CFHT : 81 700 cm²) ;
+- `sky.extinction: orb` : courbe `ATM_EXTINCTION_FILE` (MEGANTIC : 0,22 / 0,15 mag/masse d'air au bleu / rouge de
+  580 nm, modèle de référence du plan ; MAUNA_KEA pour SITELLE) ; `[k_rouge, k_bleu]` reste possible ;
+- `instrument.filter: SN23` (et `filter_file: null`) : filtre d'ORB `filter_<nom>.hdf5` ;
+- `detector.camera: hnu1024` : fichier caméra d'ORB `camera.<nom>.txt` (partagé avec Oort) pour les valeurs non
+  données dans le YAML (obscurité, CIC, bruits de lecture, cadence max, η du comptage, par modèle alpha/gamma/omega).
+
 **Throughput** : le throughput n'est plus un scalaire. C'est le produit des courbes de `instrument.curves`, du
 filtre et du scalaire `instrument.throughput` (1 par défaut). L'EM est appliquée une seule fois, à part. Chaque courbe
-est un nombre ou un csv « lambda_nm,value » (chemin relatif à `etc/data/`). Pour THÉSÉE (`etc/data/thesee/`) :
-optique de SpIOMM mesurée (Rochon 2006, annexe 3), QE du CCD de SpIOMM (provisoire, en attendant la Nüvü),
-télescope OMM `telescope_omm_cfht2.csv` (2 miroirs approximés par la courbe d'un miroir du CFHT au carré,
-comme ORB le fait pour SpIOMM, ≈ 0,82 à Hα ; aucune mesure de l'OMM trouvée, provisoire). Surface collectrice de l'OMM :
-1,5884 m² = π·0,8² × (1 − 0,21), obscuration centrale de 21 % (manuel OMM 1997, p. 1-1). L'EM est le scalaire `instrument.modulation_efficiency` multiplié par
-les courbes de `instrument.me_curves` (mêmes formats) ; pour THÉSÉE, la 4RT de la séparatrice de SpIOMM (Rochon 2006,
-annexe 3, RT4). Autres courbes disponibles dans `etc/data/thesee/` : `optics_spiomm_sans_creux.csv` (optique sans le
-creux à 740 nm propre à SpIOMM) et `em_alignement_spiomm.csv` (EM(λ) de SpIOMM due au désalignement, Airy ajustée à
-0,70 à 632,8 nm, annexe 4, à utiliser avec `modulation_efficiency=1.0`). `sim.modulation_efficiency(λ_nm)` renvoie
-l'EM(λ). `sim.plot_throughput()` trace chaque courbe et le total ;
-`sim.throughput_curves()` les renvoie. Changer une courbe : `Simulation("thesee", curves={"qe": "chemin.csv"})` (les
-autres courbes restent) ; `curves=None` les retire toutes.
+est un nombre, une courbe d'ORB (`orb:FICHIER`, ou `orb:CLÉ` pour le fichier nommé par une clé de la configuration
+d'ORB, `^2` pour un carré) ou un csv « lambda_nm,value » (chemin relatif à `etc/data/`). Pour THÉSÉE :
+télescope `orb:MIR_TRANSMISSION_FILE^2` (2 miroirs : un miroir du CFHT au carré, comme `orb.photometry`, ≈ 0,82 à Hα ;
+identique à ±0,5 % à l'aluminium nu de Rakić 1995), optique `orb:OPTICS_FILE` (SpIOMM mesurée, Rochon 2006, annexe 3 :
+`SPIOMM.optics.hdf5`), QE `orb:SPIOMM.cam1.QE.hdf5` (CCD de SpIOMM, provisoire en attendant la QE de la Nüvü).
+L'EM est le scalaire `instrument.modulation_efficiency` multiplié par les courbes de `instrument.me_curves` (mêmes
+formats) ; pour THÉSÉE, la 4RT de la séparatrice de SpIOMM `orb:4RT_FILE` (Rochon 2006, annexe 3, RT4). Autres
+courbes d'ORB : `SPIOMM.optics_nodip.hdf5` (optique sans le creux à 740 nm propre à SpIOMM) et
+`SPIOMM.ME_alignment.hdf5` (EM(λ) de SpIOMM due au désalignement, Airy ajustée à 0,70 à 632,8 nm, annexe 4, à
+utiliser avec `modulation_efficiency=1.0`). `sim.modulation_efficiency(λ_nm)` renvoie l'EM(λ).
+`sim.plot_throughput()` trace chaque courbe et le total ; `sim.throughput_curves()` les renvoie. Changer une
+courbe : `Simulation("thesee", curves={"qe": "chemin.csv"})` (les autres courbes restent) ; `curves=None` les retire
+toutes. Pour SITELLE (`transmission: orb`), tout le modèle photométrique d'ORB est repris (`etc.sitelle`, identique à
+`orb.photometry.Photometry` à 1e-5 près, voir `tests/test_orb_data.py`).
 
 **Résultats** : `sim.results` contient `spectrum`, `spectrum_model` (sans bruit), `interferogram`,
 `interferogram_noisy`, `scene`, `snr`, `frames` (cadence, λ_PC), `timing` (pas, pose, frais, durée totale) et
@@ -141,7 +156,7 @@ band = (6465 * u.AA, 6862 * u.AA)
 ciel = preset("paranal", "dark", crop=band)                 # erg/s/cm²/Å/arcsec²
 sb = 1e-15 * u.erg / u.s / u.cm**2 / u.arcsec**2
 scene = ciel + EmissionLineSpectrum.hii_region(ciel.wavelength, sb)
-tel = Telescope(collecting_area=1.5884 * u.m**2)       # OMM 1,6 m, obscuration 21 % (manuel OMM 1997)
+tel = Telescope.from_orb("thesee")                     # OMM 1,6 m : MIR_SURFACE d'ORB (15 217 cm²)
 
 fts = ScanningInterferometer(
     throughput=0.35, modulation_efficiency=0.90, R_halpha=3500, bandwidth=band,
@@ -175,7 +190,7 @@ donnant comme gabarit la raie seule, observée avec le même instrument.
 | `SkySpectrum.dark()`, `.grey()` | ESO SkyCalc Paranal (masse d'air 1). `components["airglow_lines"]` sépare les raies OH du continu ; `to_energy_flux()`. |
 | `sky.preset(nom, moon=None, crop=None)`, `sky.build(base, continuum_scale, lines_scale, crop)` | Ciel prêt à l'emploi (erg/s/cm²/Å/arcsec²). `sky.PRESETS` est la seule table de ciels, partagée avec `Simulation(sky=nom)` : `omm_reference`, `omm_zenith`, `maunakea_dark`, `paranal_dark` (continu rouge/bleu, raies OH inchangées) et `paranal`, `mauna_kea`, `calar_alto`, `omm` (décalage gris, hypothèses ; `meta["hypothese_ciel"]`). **Attention :** `"omm"` = Paranal ×2,51 partout (−1 mag), raies OH comprises. Ce n'est pas le ciel « OMM référence » du plan. |
 | `common.crop_to_bandwidth(spec, (λmin, λmax))` | Coupe un spectre à une bande. |
-| `sitelle.transmission(filtre, λ)`, `apply_transmission(spec, t)`, `modulation_efficiency(λ)`, `atmosphere(λ, X)` | Courbes réelles de SITELLE importées d'ORB. `apply_transmission` sert aussi pour n'importe quelle courbe t(λ), par exemple le vrai filtre SN2+SN3 de THÉSÉE. Options `include_atmosphere`, `include_telescope`, `cameras` ; `plot=True` (+ `include_me=True`, `ax=`) trace chaque courbe et le total et renvoie un dict {nom: courbe, "total": t}, pratique dans Jupyter. |
+| `sitelle.transmission(filtre, λ)`, `apply_transmission(spec, t)`, `modulation_efficiency(λ)`, `atmosphere(λ, X)` | Courbes réelles de SITELLE lues dans ORB. `apply_transmission` sert aussi pour n'importe quelle courbe t(λ), par exemple le vrai filtre SN2+SN3 de THÉSÉE. Options `include_atmosphere`, `include_telescope`, `cameras` ; `plot=True` (+ `include_me=True`, `ax=`) trace chaque courbe et le total et renvoie un dict {nom: courbe, "total": t}, pratique dans Jupyter. |
 
 ### Télescope et détecteurs : `etc.telescope`, `etc.detector`
 

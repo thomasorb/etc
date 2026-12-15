@@ -35,12 +35,13 @@ def _gray(dmag):
 
 PRESETS = {
     # ciels du plan de recherche (continu ×, raies OH inchangées) et extinction des raies de la cible
+    # extinction : courbe d'ORB (« orb:FICHIER », voir etc.orb_data) ou [k_rouge, k_bleu]
     "omm_reference": dict(base="dark", continuum_scale=[1.41, 1.6], lines_scale=1.0,
-                          extinction=[0.15, 0.22], airmass=1.3),
+                          extinction="orb:MEGANTIC.atm_ext.hdf5", airmass=1.3),   # 0,15 / 0,22
     "omm_zenith": dict(base="dark", continuum_scale=[1.17, 1.29], lines_scale=1.0,
-                       extinction=[0.15, 0.22], airmass=1.0),
+                       extinction="orb:MEGANTIC.atm_ext.hdf5", airmass=1.0),
     "maunakea_dark": dict(base="dark", continuum_scale=[0.89, 0.89], lines_scale=1.0,
-                          extinction=[0.08, 0.16], airmass=1.2),
+                          extinction="orb:MAUNA_KEA.atm_ext.hdf5", airmass=1.2),
     "paranal_dark": dict(base="dark", continuum_scale=[1.0, 1.0], lines_scale=1.0,
                          extinction=[0.0, 0.0], airmass=1.0),
     # sites par décalage gris (ancien etc.skies, énoncé B5) : HYPOTHÈSES, sauf Paranal

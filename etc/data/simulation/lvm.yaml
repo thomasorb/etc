@@ -1,6 +1,7 @@
 # LVM (Local Volume Mapper, SDSS-V) : spectrographe à fibres de 35,3″ sur télescopes de 16 cm, Las Campanas.
 # Repris du comparatif des niches (code_etc/niches/config/instruments.yaml) ; Drory et al. 2024 (AJ 168, 198).
 base: thesee
+orb: null                      # pas un instrument d'ORB
 telescope:
   name: LVM 16 cm
   area_m2: 0.02036             # surface collectrice (16 cm, obstruction comprise)
@@ -34,6 +35,7 @@ mode:
   overhead_per_cube_s: 120     # pointage + acquisition
 detector:
   mode: ccd
+  camera: null
   read_noise: 10.4             # e- par bin spectral : 3 e- x √12 pixels de la trace, HYPOTHÈSE
   dark: 0.002
 observation:

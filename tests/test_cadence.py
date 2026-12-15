@@ -13,7 +13,7 @@ from etc.telescope import Telescope
 from etc.spectrum import Spectrum
 from etc.detector import Detector
 
-TEL = Telescope(collecting_area=1.5884 * u.m**2)
+TEL = Telescope.from_orb("thesee")
 
 
 def flat_scene(level=1e-17):
