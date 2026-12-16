@@ -16,7 +16,10 @@ toutes neutres par défaut sauf `cameras` (2, voir B6). Le mode de balayage
     frame_policy    A6/A7/B4 : 'detector' (cadence du détecteur, d'origine),
                     'per_step' (une image par pas ou par échantillon),
                     'optimal' (cadence minimale : >= 1 image par échantillon
-                    et <= pc_lambda_max e-/pixel/image en comptage de photons).
+                    et <= pc_lambda_max e-/pixel/image en comptage de photons),
+                    'fixed' (caméra à cadence fixe fps_max, nombre d'images par
+                    échantillon non entier : balayage continu, images
+                    regroupées en OPD ; etc.tools.get_cube_params).
     me_curve        B7 : efficacité de modulation en fonction de lambda
                     (callable(lambda Quantity) -> array, ou (lambda_nm, EM)).
     binning_mode    A7 : 'software' (d'origine : lecture et CIC de chaque
@@ -520,6 +523,22 @@ class ChipBinnedDetector(Detector):
         return cls(pixels_per_superpixel=int(pixels_per_superpixel), **kw)
 
 
+@dataclass(frozen=True)
+class FixedRateDetector(Detector):
+    """Camera read at a fixed frame rate whatever the sample duration
+    (continuous scan: frames are binned in OPD afterwards). The number of
+    frames per sample is exposure / frame_time, not rounded."""
+
+    def n_frames(self, exposure):
+        return u.Quantity(exposure).to_value(u.s) / self.frame_time.to_value(u.s)
+
+    @classmethod
+    def from_detector(cls, det, fps):
+        kw = {f.name: getattr(det, f.name) for f in dataclasses.fields(Detector)}
+        kw["frame_time"] = (1.0 / float(fps)) * u.s
+        return cls(**kw)
+
+
 # ======================================================================
 # Cadence (B4)
 # ======================================================================
@@ -561,8 +580,10 @@ class ScanningInterferometer(Interferometer):
         super().__post_init__()
         if self.cameras not in (1, 2):
             raise ValueError("cameras doit valoir 1 ou 2")
-        if self.frame_policy not in ("detector", "per_step", "optimal"):
-            raise ValueError("frame_policy : 'detector', 'per_step' ou 'optimal'")
+        if self.frame_policy not in ("detector", "per_step", "optimal", "fixed"):
+            raise ValueError("frame_policy : 'detector', 'per_step', 'optimal' ou 'fixed'")
+        if self.frame_policy == "fixed" and self.binning_mode == "chip":
+            raise ValueError("frame_policy='fixed' : binning logiciel seulement")
         if self.binning_mode not in ("software", "chip"):
             raise ValueError("binning_mode : 'software' ou 'chip'")
         if self.step is not None:
@@ -630,6 +651,8 @@ class ScanningInterferometer(Interferometer):
         info = {"t_step_s": ts, "rate_e_per_pix_s": rate, "pc_ok": True}
         if self.frame_policy == "per_step":
             det = dataclasses.replace(det, frame_time=ts * (1 + 1e-9) * u.s)
+        elif self.frame_policy == "fixed":
+            det = FixedRateDetector.from_detector(det, self.fps_max)
         elif self.frame_policy == "optimal":
             per_pix = rate * (nb2 if self.binning_mode == "chip" else 1)
             ft, ok = optimal_frame_time(per_pix, ts, det.photon_counting,
@@ -650,6 +673,9 @@ class ScanningInterferometer(Interferometer):
         nf = det.n_frames(ts * u.s)
         info.update(frames_per_step=nf, n_images=nf * self.n_steps,
                     frame_time_s=ts / nf, cadence_hz=nf / ts)
+        if self.frame_policy == "fixed" and nf < 1 - 1e-9:
+            warnings.warn(f"cadence fixe {self.fps_max:g} im/s : {nf:.3g} image par échantillon de "
+                          f"{ts:.4g} s (< 1) : balayage trop rapide pour la caméra.", stacklevel=3)
         self._check_frames(det, info, rate * (nb2 if self.binning_mode == "chip" else 1))
         return det, info
 

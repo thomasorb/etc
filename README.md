@@ -7,11 +7,13 @@ spectrographes IFU. Toutes les grandeurs portent des unités `astropy`. Le paque
 ```
 etc/                    bibliothèque (point d'entrée : simulation.py, voir « Simulation »)
   data/simulation/      préréglages YAML de Simulation (thesee, thesee_stepscan, sitelle, lvm)
-  data/                 ciels SkyCalc (sky/dark.fits, grey.fits) ; les données d'instrument sont dans ORB
+  data/                 ciels SkyCalc (sky/dark.fits, grey.fits) ; catalogs/targets.ecsv (cibles de etc.tools) ;
+                        les données d'instrument sont dans ORB
+  tools.py              planification de mission : paramètres de cube (servo), masse d'air, listes de cibles
   orb_data.py           lecture des données d'instrument d'ORB (configs, courbes, filtres, caméras)
 examples/               exemple_simulation.py (Simulation), courbes_throughput.py, exemple_bas_niveau.py (API des classes)
-                        ephemeris.ipynb (plan d'observation, indépendant de Simulation)
-docs/                   ephemeris.md
+                        ephemeris.ipynb (plan d'observation, indépendant de Simulation), tools.ipynb (etc.tools)
+docs/                   ephemeris.md, tools.md
 tests/                  pytest (test_verif_etc.py = vérification complète, test_simulation.py, test_cadence.py…)
 pyproject.toml          paquet installable (pip install -e .)
 ```
@@ -239,6 +241,20 @@ donne R pour chaque raie.
 | `joint_line_fit(...)`, `fisher_covariance(...)` | Ajustement conjoint de type ORCS (amplitudes, vitesse, largeur). |
 | `line_snr`, `line_snr_diff`, `compare_snr` | Mesures par fenêtres (anciennes). |
 | `monte_carlo_snr(ins, scene, tel, T, λ0, n=200)` | Contrôle empirique (5 à 15 % sous Fisher en FTS). |
+
+### Planification de mission : `etc.tools`
+
+Trois outils à défauts complets depuis le seul nom de l'instrument (« thesee » : OMM, ciel OMM, HNü 1024 en comptage,
+balayage continu, SN23, élément de 1,43″), surchargeables par mot-clé comme `Simulation`. Doc :
+[`docs/tools.md`](docs/tools.md) ; notebook : [`examples/tools.ipynb`](examples/tools.ipynb).
+
+```python
+from etc import tools
+sim = tools.get_cube_params("thesee", 3500, "SN23", 3, npass=2)   # paramètres du servo + Simulation prête
+tools.compare_targets(sim)                                         # SNR pour plusieurs types de région
+tools.get_target_ephemeris("omm", "26/11/30", "NGC7635")           # masse d'air (nuit, mois "26/11", année, plage)
+tools.get_targets_list("omm", "26/11/30")                          # cibles > 1', X < 1,5, taille et brillance
+```
 
 ### Observabilité et plan d'observation : `etc.ephemeris`
 
