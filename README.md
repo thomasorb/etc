@@ -18,6 +18,18 @@ tests/                  pytest (test_verif_etc.py = vérification complète, tes
 pyproject.toml          paquet installable (pip install -e .)
 ```
 
+## Exemples
+
+| fichier | contenu |
+|---|---|
+| [`examples/tools.ipynb`](examples/tools.ipynb) | planification de mission (`etc.tools`) : paramètres de cube pour le servo, masse d'air, listes de cibles, SNR |
+| [`examples/ephemeris.ipynb`](examples/ephemeris.ipynb) | observabilité et plan d'observation (`etc.ephemeris`) |
+| [`examples/exemple_simulation.py`](examples/exemple_simulation.py) | `Simulation` : préréglages, surcharges, SNR, figures, fit ORB |
+| [`examples/courbes_throughput.py`](examples/courbes_throughput.py) | courbes de transmission de l'instrument |
+| [`examples/exemple_bas_niveau.py`](examples/exemple_bas_niveau.py) | API des classes (télescope, ciel, FTS, détecteur) |
+
+Documentation : [`docs/tools.md`](docs/tools.md), [`docs/ephemeris.md`](docs/ephemeris.md).
+
 ## Installation
 
 Python ≥ 3.10 avec `numpy scipy astropy matplotlib h5py pyyaml pytest` et **ORB** (env orb3). ORB est la seule
